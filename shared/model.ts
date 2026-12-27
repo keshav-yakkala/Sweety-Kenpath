@@ -29,6 +29,7 @@ export interface Summary {
   average: number | null
 }
 export interface Reports {
+  trend: ReadingInput[]
   daily: Summary & { readings: Reading[] }
   monthToDate: Summary
   previousMonth: Summary

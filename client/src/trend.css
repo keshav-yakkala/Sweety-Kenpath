@@ -1,0 +1,200 @@
+.main-grid {
+  grid-template-columns: minmax(405px, 0.91fr) minmax(0, 1.09fr);
+}
+.chart {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.select-wrap {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.select-wrap select {
+  font-size: 13px;
+  margin: 0;
+  padding: 0 28px 0 11px;
+  appearance: none;
+  height: 34px;
+  color: var(--ink);
+  font-weight: 570;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.select-wrap svg {
+  pointer-events: none;
+  position: absolute;
+  right: 8px;
+}
+.chart-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 9px;
+}
+.series-select select {
+  border: none;
+  padding: 0 19px 0 15px;
+  height: 28px;
+  color: var(--accent);
+  font-weight: 620;
+  width: 128px;
+}
+.series-select select:has(option:checked[value='']) {
+  width: 119px;
+}
+.series-select span {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 100%;
+  background: var(--accent);
+}
+.series-select svg {
+  color: var(--accent);
+  right: 0;
+}
+.plot {
+  position: relative;
+  flex: 1;
+  min-height: 160px;
+  margin: 20px 12px 35px 37px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.plot:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+.plot svg,
+.plot input[type='range'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  overflow: visible;
+}
+.plot input[type='range'] {
+  cursor: crosshair;
+  opacity: 0;
+}
+.tick {
+  position: absolute;
+  top: calc(100% + 10px);
+  transform: translateX(-50%);
+}
+.grid-line {
+  position: absolute;
+  border-bottom: 1px dashed #e5e6f0;
+  width: 100%;
+}
+.grid-line span {
+  position: absolute;
+  right: calc(100% + 12px);
+  transform: translateY(-50%);
+}
+.dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: white;
+  border: 2px solid var(--accent);
+}
+.dot.active {
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px #6555eb26;
+}
+.guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed #7262d6;
+  pointer-events: none;
+}
+.guide span {
+  position: absolute;
+  top: -26px;
+  white-space: nowrap;
+  background: #26263d;
+  color: white;
+  border-radius: 6px;
+  padding: 5px 10px;
+}
+.chart-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 14px;
+  min-height: 145px;
+}
+.chart-empty svg {
+  color: var(--accent);
+}
+@media (max-width: 975px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+  .plot {
+    min-height: 200px;
+  }
+  .chart-meta {
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 600px) {
+  .chart-meta .muted {
+    font-size: 12px;
+  }
+  .plot {
+    min-height: 155px;
+    margin: 24px 10px 33px 32px;
+  }
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-width: 1.5px;
+  }
+  .chart h2 {
+    font-size: 17px;
+  }
+  .select-wrap select {
+    font-size: 12px;
+  }
+  .series-select select {
+    width: 121px;
+  }
+  .series-select select:has(option:checked[value='']) {
+    width: 111px;
+  }
+}
+@media (max-width: 370px) {
+  .chart-meta .muted {
+    max-width: 130px;
+    text-align: right;
+  }
+  .chart h2 {
+    font-size: 16px;
+  }
+  .period-select select {
+    padding: 0 20px 0 6px;
+  }
+  .period-select svg {
+    right: 4px;
+  }
+}

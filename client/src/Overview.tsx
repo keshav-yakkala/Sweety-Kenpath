@@ -1,3 +1,4 @@
+import { Trend } from './Trend.js'
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -12,7 +13,7 @@ import {
 } from 'lucide-react'
 import { slots, type Reading, type Reports, type Summary } from '../../shared/model.js'
 import { isDate, shiftDay } from '../../shared/calendar.js'
-import { formatDate, SlotIcon } from './ui.js'
+import { formatDate, SlotIcon, formatPeriod } from './ui.js'
 import type { Editor } from './ReadingForm.js'
 
 type DateProps = { date: string; today: string; choose: (day: string) => void }
@@ -167,11 +168,6 @@ function DailyLog({ report: { daily }, open }: ReportProps) {
   )
 }
 
-export function formatPeriod({ from, to }: Summary) {
-  if (from === to) return formatDate(to)
-  return Number(from.slice(-2)) + ' – ' + formatDate(to)
-}
-
 function MonthlyReports({ report }: { report: Reports }) {
   return (
     <section className="panel months" aria-labelledby="months-heading">
@@ -223,6 +219,7 @@ export function Overview({ report, open }: ReportProps) {
       <Stats daily={report.daily} />
       <div className="main-grid">
         <DailyLog report={report} open={open} />
+        <Trend report={report} />
       </div>
       <MonthlyReports report={report} />
     </>

@@ -39,6 +39,7 @@ export function reportsRouter(db: Pool) {
     const current = rows.filter((row) => row.date >= ranges.monthToDate.from)
     const previous = rows.filter((row) => row.date < ranges.monthToDate.from)
     const reports: Reports = {
+      trend: rows.map(({ date, slot, value }) => ({ date, slot, value })),
       daily: { ...summarize(ranges.daily, day), readings: day },
       monthToDate: summarize(ranges.monthToDate, current),
       previousMonth: summarize(ranges.previousMonth, previous),

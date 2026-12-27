@@ -2,6 +2,7 @@
 @import './auth.css';
 @import './forms.css';
 @import './overview.css';
+@import './trend.css';
 
 :root {
   font-family: 'DM Sans Variable', system-ui, sans-serif;

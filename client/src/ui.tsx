@@ -1,3 +1,4 @@
+import type { Summary } from '../../shared/model.js'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Sunrise, Coffee, Sun, Moon, X, RefreshCw } from 'lucide-react'
 import { slots, type Slot } from '../../shared/model.js'
@@ -89,4 +90,9 @@ export function Dialog({
       {children}
     </dialog>
   )
+}
+
+export function formatPeriod({ from, to }: Summary) {
+  if (from === to) return formatDate(to)
+  return Number(from.slice(-2)) + ' – ' + formatDate(to)
 }
