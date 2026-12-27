@@ -1,18 +1,9 @@
 import { useState } from 'react'
 import { ChevronDown, ChartLine } from 'lucide-react'
-import { slots, type Reports, type Summary, type ReadingInput } from '../../shared/model.js'
+import { slots, type Reports } from '../../shared/model.js'
 import { formatDate, formatPeriod } from './ui.js'
 
-// Every calendar day gets a position. Empty days split the line instead of implying measurements.
-export function series(range: Summary, rows: ReadingInput[], slot: string) {
-  return Array.from({ length: Number(range.to.slice(-2)) }, (_, i) => {
-    const date = range.from.slice(0, 8) + String(i + 1).padStart(2, '0')
-    const day = rows.filter((r) => r.date === date && (!slot || r.slot === slot))
-    const sum = day.reduce((total, r) => total + r.value, 0)
-    return { date, value: day.length ? Math.round((sum * 10) / day.length) / 10 : null }
-  })
-}
-
+import { series } from './insights.js'
 function Plot({ points, average }: { points: ReturnType<typeof series>; average: boolean }) {
   const [active, setActive] = useState<number>()
   const values = points.flatMap((p) => (p.value === null ? [] : [p.value]))

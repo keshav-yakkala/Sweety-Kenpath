@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest'
-import { series } from '../client/src/Trend.js'
+import { series } from '../client/src/insights.js'
 import { slots, type ReadingInput } from '../shared/model.js'
 
 it('places averages and slot readings on their actual day, preserving gaps', () => {
