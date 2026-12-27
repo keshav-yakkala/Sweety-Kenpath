@@ -92,7 +92,7 @@ export function Dialog({
   )
 }
 
-export function formatPeriod({ from, to }: Summary) {
+export function formatPeriod({ from, to }: Pick<Summary, 'from' | 'to'>) {
   if (from === to) return formatDate(to)
   return Number(from.slice(-2)) + ' – ' + formatDate(to)
 }

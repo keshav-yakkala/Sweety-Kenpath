@@ -126,12 +126,15 @@ function Plot({ points, average }: { points: ReturnType<typeof series>; average:
   )
 }
 
-export function Trend({ report }: { report: Reports }) {
+export function Trend({ report, expanded = false }: { report: Reports; expanded?: boolean }) {
   const [previous, setPrevious] = useState(false)
   const [slot, setSlot] = useState('')
   const range = previous ? report.previousMonth : report.monthToDate
   return (
-    <section className="panel chart" aria-labelledby="trend-title">
+    <section
+      className={expanded ? 'panel chart expanded' : 'panel chart'}
+      aria-labelledby="trend-title"
+    >
       <div className="panel-head">
         <h2 id="trend-title">Glucose trend</h2>
         <div className="select-wrap period-select">

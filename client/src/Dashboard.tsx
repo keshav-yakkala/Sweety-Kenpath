@@ -136,6 +136,7 @@ export function Dashboard({
         </div>
         {history ? (
           <History
+            today={today}
             choose={(day) => {
               setDate(day)
               showHistory(false)

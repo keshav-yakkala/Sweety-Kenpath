@@ -1,0 +1,212 @@
+import { useState } from 'react'
+import { CalendarDays, ArrowUpRight, ChevronRight } from 'lucide-react'
+import type { Reports, Summary } from '../../shared/model.js'
+import { comparison, signed, dayOfMonth } from './insights.js'
+import { SlotIcon, formatPeriod, formatDate } from './ui.js'
+import { Export } from './Export.js'
+import { Trend } from './Trend.js'
+
+type Props = { report: Reports; choose: (day: string) => void }
+export function MonthCards({ report, explore }: { report: Reports; explore?: () => void }) {
+  return (
+    <section className="summaries" aria-label="Monthly reports">
+      <div className="panel-head">
+        <h2>Monthly reports</h2>
+        {explore && (
+          <button className="link" onClick={explore}>
+            Compare periods <ArrowUpRight size={17} />
+          </button>
+        )}
+      </div>
+      <div className="pair">
+        {(
+          [
+            ['Month to date', report.monthToDate],
+            ['Previous month', report.previousMonth],
+          ] as const
+        ).map(([label, s]) => (
+          <article key={label} className="panel month">
+            <div className="panel-head">
+              <div>
+                <h3>{label}</h3>
+                <p className="muted">{formatPeriod(s)}</p>
+              </div>
+              {explore ? (
+                <CalendarDays className="soft-icon" size={21} />
+              ) : (
+                <Export
+                  query={`from=${s.from}&to=${s.to}`}
+                  label={`Export ${formatDate(s.to, { month: 'short' })} CSV`}
+                  disabled={!s.count}
+                />
+              )}
+            </div>
+            {s.count ? (
+              <dl>
+                {[s.average?.toFixed(1), s.highest, s.lowest, s.count].map((number, i) => (
+                  <div key={i}>
+                    <dt>{['Average', 'Highest', 'Lowest', 'Readings'][i]}</dt>
+                    <dd>
+                      {number}
+                      {i < 3 && <span className="sr-only"> mg/dl</span>}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p className="empty-hint">No readings for this period yet.</p>
+            )}
+          </article>
+        ))}
+      </div>
+      <p className="units">Glucose values in mg/dl · Dates in India Standard Time</p>
+    </section>
+  )
+}
+function short(date: string) {
+  return formatDate(date, { month: 'short' })
+}
+
+function Compare({ report }: { report: Reports }) {
+  const { length, current, previous, delta, bySlot } = comparison(report)
+  return (
+    <section aria-label="Matched comparison" className="panel compare">
+      <div className="panel-head">
+        <h2>Same days, two months</h2>
+        <span className="tag">
+          {length} {length === 1 ? 'day' : 'days'} each
+        </span>
+      </div>
+      <div className="compare-grid">
+        {[current, previous].map((p) => (
+          <div key={p.from}>
+            <span>{formatPeriod(p)}</span>
+            <strong>
+              {p.average?.toFixed(1) ?? '—'} <small>mg/dl</small>
+            </strong>
+            <p>
+              {p.count} {p.count === 1 ? 'reading' : 'readings'} across {p.days}{' '}
+              {p.days === 1 ? 'day' : 'days'}
+            </p>
+          </div>
+        ))}
+        <div>
+          <span>Average change</span>
+          <strong>
+            {signed(delta)} <small>mg/dl</small>
+          </strong>
+          <p>
+            {delta === null
+              ? 'Both periods need readings'
+              : short(current.to) + ' minus ' + short(previous.to)}
+          </p>
+        </div>
+      </div>
+      <p className="explain">
+        Both windows start on day 1 and end on day {length}. Each reading counts once. Days without
+        entries are skipped.
+      </p>
+      <table>
+        <caption>
+          Average by slot <span>mg/dl</span>
+        </caption>
+        <thead>
+          <tr>
+            <th>Time slot</th>
+            <th>{short(current.to)}</th>
+            <th>{short(previous.to)}</th>
+            <th>Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          {bySlot.map((row) => (
+            <tr key={row.slot}>
+              <th scope="row">
+                <span>
+                  <SlotIcon slot={row.slot} />
+                  {row.slot}
+                </span>
+              </th>
+              <td>{row.current.average?.toFixed(1) ?? '—'}</td>
+              <td>{row.previous.average?.toFixed(1) ?? '—'}</td>
+              <td>{signed(row.delta)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  )
+}
+export function Calendar({ report, choose }: Props) {
+  const [previous, setPrevious] = useState(false)
+  const period: Summary = previous ? report.previousMonth : report.monthToDate
+  const offset = (new Date(period.from + 'T00:00:00Z').getUTCDay() + 6) % 7
+  const days = Array.from(
+    { length: dayOfMonth(period.to) },
+    (_, i) => period.from.slice(0, 8) + String(i + 1).padStart(2, '0'),
+  )
+  const counts = days.map((date) => report.trend.filter((r) => r.date === date).length)
+  return (
+    <section className="panel month-calendar" aria-label="Reading calendar">
+      <div className="panel-head">
+        <h2>Reading calendar</h2>
+      </div>
+      <div className="month-tabs">
+        {[report.monthToDate, report.previousMonth].map((range, i) => (
+          <button
+            key={range.from}
+            aria-pressed={previous === Boolean(i)}
+            onClick={() => setPrevious(Boolean(i))}
+          >
+            {formatDate(range.from, { month: 'short', year: 'numeric' })}
+          </button>
+        ))}
+      </div>
+      <p className="muted">
+        {counts.filter((n) => n > 0).length} of {days.length} days logged · Select a day to open it
+      </p>
+      <div className="cal-grid">
+        {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => (
+          <span key={d}>{d}</span>
+        ))}
+        {days.map((date, i) => (
+          <button
+            key={date}
+            style={i === 0 ? { gridColumnStart: offset + 1 } : undefined}
+            className={'level-' + counts[i]}
+            aria-current={date === report.daily.from ? 'date' : undefined}
+            aria-label={`${formatDate(date)}, ${counts[i]} of 4 readings`}
+            onClick={() => choose(date)}
+          >
+            {i + 1}
+          </button>
+        ))}
+      </div>
+      <div className="legend">
+        Readings per day{' '}
+        {[0, 1, 2, 3, 4].map((n) => (
+          <span key={n} className={'level-' + n}>
+            {n}
+          </span>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export function ReportsView({ report, choose }: Props) {
+  return (
+    <>
+      <MonthCards report={report} />
+      <div className="insight-grid">
+        <Compare report={report} />
+        <Calendar report={report} choose={choose} />
+      </div>
+      <Trend report={report} expanded />
+      <button className="link back-day" onClick={() => choose(report.daily.from)}>
+        View daily log for {formatDate(report.daily.from)}
+        <ChevronRight size={16} />
+      </button>
+    </>
+  )
+}
