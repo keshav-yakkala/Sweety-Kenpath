@@ -1,0 +1,92 @@
+import { useEffect, useRef, type ReactNode } from 'react'
+import { Sunrise, Coffee, Sun, Moon, X, RefreshCw } from 'lucide-react'
+import { slots, type Slot } from '../../shared/model.js'
+
+export function Brand() {
+  return (
+    <div className="brand">
+      <img src="/mark.svg" alt="" width="36" height="40" />
+      Sweety
+    </div>
+  )
+}
+export function SlotIcon({ slot }: { slot: Slot }) {
+  const icons = [Sunrise, Coffee, Sun, Moon] as const
+  const index = slots.indexOf(slot)
+  const Icon = icons[index]!
+  return (
+    <span className={'slot-icon slot-' + index}>
+      <Icon size={20} aria-hidden />
+    </span>
+  )
+}
+export function formatDate(
+  date: string,
+  options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' },
+) {
+  return new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' }).format(
+    new Date(date + 'T00:00:00Z'),
+  )
+}
+export function Loading() {
+  return (
+    <div className="state" role="status">
+      <span className="spinner" /> Loading…
+    </div>
+  )
+}
+export function ErrorState({ error, retry }: { error: string; retry: () => void }) {
+  return (
+    <div className="state" role="alert">
+      {error}
+      <button className="button secondary" onClick={retry}>
+        <RefreshCw size={16} />
+        Try again
+      </button>
+    </div>
+  )
+}
+
+export function Dialog({
+  title,
+  close,
+  busy,
+  children,
+}: {
+  title: string
+  close: () => void
+  busy: boolean
+  children: ReactNode
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const el = ref.current!
+    el.showModal()
+    el.querySelector<HTMLInputElement>('[data-focus]')?.focus()
+    return () => el.close()
+  }, [])
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby="dialog-heading"
+      onCancel={(e) => {
+        e.preventDefault()
+        if (!busy) close()
+      }}
+    >
+      <div className="dialog-top">
+        <h2 id="dialog-heading">{title}</h2>
+        <button
+          type="button"
+          className="icon-button"
+          aria-label="Close"
+          disabled={busy}
+          onClick={close}
+        >
+          <X size={21} />
+        </button>
+      </div>
+      {children}
+    </dialog>
+  )
+}
