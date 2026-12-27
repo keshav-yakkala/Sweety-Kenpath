@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@fontsource-variable/dm-sans'
+import '@fontsource-variable/fraunces'
+import '@fontsource-variable/manrope'
 import './style.css'
 import { api, errorMessage, type Session } from './api.js'
 import { Auth } from './Auth.js'
