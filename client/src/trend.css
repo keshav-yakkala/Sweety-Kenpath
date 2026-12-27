@@ -42,7 +42,7 @@
   height: 28px;
   color: var(--accent);
   font-weight: 620;
-  width: 128px;
+  width: 150px;
 }
 .series-select select:has(option:checked[value='']) {
   width: 119px;
@@ -177,7 +177,7 @@
     font-size: 12px;
   }
   .series-select select {
-    width: 121px;
+    width: 142px;
   }
   .series-select select:has(option:checked[value='']) {
     width: 111px;
