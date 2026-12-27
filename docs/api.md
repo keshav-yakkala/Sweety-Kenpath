@@ -14,6 +14,7 @@ Clients should reuse that cookie.
 | `GET /auth/me`                  | Session cookie if available     | 200 with user or null and today's date           |
 | `POST /auth/logout`             | Session cookie                  | 204 and session revocation                       |
 | `GET /readings?page=1&limit=20` | Page starts at 1, limit 1–100   | `readings`, `page`, `limit`, `total`             |
+| `GET /readings/export.csv`      | Same filters as history         | Attachment with all matching readings            |
 | `GET /readings/:id`             | Reading UUID                    | One owned reading                                |
 | `POST /readings`                | All three fields below          | 201 with saved reading                           |
 | `PUT /readings/:id`             | All three fields below          | 200 with updated reading                         |
@@ -42,6 +43,32 @@ missing write header, 404 for an absent or unowned reading and 429 for repeated 
 Errors have an `error` string and an optional `field`. History is sorted newest day first, then
 by slot. A page beyond the last has an empty array and the full account-specific total.
 
+## Search and export
+
+`GET /readings` and `GET /readings/export.csv` share four optional filters. An example request is
+`GET /readings/export.csv?from=2024-02-01&to=2024-02-29&slot=After%20lunch&q=111`.
+
+| Filter       | Meaning                                                                                         |
+| ------------ | ----------------------------------------------------------------------------------------------- |
+| `from`, `to` | Inclusive ISO dates, individually optional. Reversed, invalid and future bounds return 400.     |
+| `slot`       | One exact slot name.                                                                            |
+| `q`          | Up to 60 characters. Literal case-insensitive substring search across slot, value and ISO date. |
+
+The [shared filter](../server/routes/history.ts) uses bound SQL parameters and always starts with
+the session owner. Search treats `%` and `_` literally. The page and its total share one query.
+The export ignores pagination, uses the same order, and includes no names, email addresses, IDs or
+user-entered search strings. Only dates, enum values and integers enter the CSV. Empty exports
+contain only the header. Responses use `Cache-Control: no-store`.
+
+```csv
+Date,Time slot,Glucose (mg/dl)
+2024-02-29,"After lunch",111
+```
+
+The browser exports the **applied** filters shown above the list. Editing the filter form does
+not change the download until filters are applied. Report buttons pass their exact `from` and
+`to` dates. Files are assembled in memory and intended for personal histories.
+
 ## How a save works
 
 1. [ReadingForm](../client/src/ReadingForm.tsx) converts a digit-only entry into a number.
@@ -49,7 +76,7 @@ by slot. A page beyond the last has an empty array and the full account-specific
    [shared validator](../shared/model.ts). Direct API requests receive the same checks.
 2. [Authentication](../server/routes/auth.ts) looks up the digest of the random session cookie.
    Only a current session supplies the owner ID. A supplied `userId` cannot change ownership.
-   Fetch, update, delete, history and report queries all include the owner.
+   Fetch, update, delete, history, export and report queries all include the owner.
 3. A transaction locks that account's user row so two saves for that user make the full-day
    decision in sequence. On edit it checks ownership and excludes the original reading from
    the destination count. Another account can still write independently.
@@ -71,6 +98,19 @@ For 99 on day one and 102 and 107 on day two, the month-to-date average is
 too heavily. The UI always formats a nonempty average with one decimal, including 117.0.
 The [chart](../client/src/Trend.tsx) calculates daily points separately and keeps missing
 days empty.
+
+## Matched periods and missing data
+
+The [comparison](../client/src/insights.ts) uses the existing trend rows. For 31 March 2024
+the required cards still show all of March and all of February. The extra comparison uses
+1–29 March and 1–29 February. The same cutoff applies to both chart lines. Each period counts
+its own logged days and readings. A day missing on one side does not remove data from the other.
+
+Means use the sum and count of raw readings, rounded once to tenths. Changes subtract the two
+displayed means in integer tenths. The chart uses points for logged values and draws a connecting
+curve only between adjacent logged days. A single slot has at most one point per day. A missing
+day has no numeric value, and a change is undefined if either mean is missing. Calendar shades
+encode counts only. Differences are descriptive and do not imply a cause or a health assessment.
 
 ## Sessions and operating limits
 
