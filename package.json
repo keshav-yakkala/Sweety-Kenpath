@@ -9,10 +9,10 @@
   },
   "scripts": {
     "dev": "concurrently -k -n api,web -c cyan,magenta \"npm:server\" \"npm:client\"",
-    "server": "tsx watch server/index.ts",
+    "server": "node --watch --import tsx server/index.ts",
     "client": "vite",
-    "db:migrate": "tsx server/db/migrate.ts",
-    "db:seed": "tsx server/db/seed.ts",
+    "db:migrate": "node --import tsx server/db/migrate.ts",
+    "db:seed": "node --import tsx server/db/seed.ts",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && tsc -p tsconfig.server.json && vite build",
     "start": "node dist/server/index.js",
