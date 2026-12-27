@@ -1,3 +1,4 @@
+import { MonthCards } from './Reports.js'
 import { Trend } from './Trend.js'
 import {
   ArrowDownRight,
@@ -6,14 +7,13 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
-  ClipboardList,
   Pencil,
   Plus,
   Trash2,
 } from 'lucide-react'
 import { slots, type Reading, type Reports, type Summary } from '../../shared/model.js'
 import { isDate, shiftDay } from '../../shared/calendar.js'
-import { formatDate, SlotIcon, formatPeriod } from './ui.js'
+import { formatDate, SlotIcon } from './ui.js'
 import type { Editor } from './ReadingForm.js'
 
 type DateProps = { date: string; today: string; choose: (day: string) => void }
@@ -66,39 +66,70 @@ export function DayPicker({ date, today, choose }: DateProps) {
 }
 
 function Stats({ daily }: { daily: Summary }) {
-  const cards = [
-    { label: 'Daily average', value: daily.average?.toFixed(1), Icon: Activity, color: 'violet' },
-    { label: 'Highest', value: daily.highest, Icon: ArrowUpRight, color: 'coral' },
-    { label: 'Lowest', value: daily.lowest, Icon: ArrowDownRight, color: 'teal' },
-    { label: 'Readings', value: daily.count, Icon: ClipboardList, color: 'blue' },
-  ]
   return (
-    <section aria-label="Daily summary" className="stats">
-      {cards.map(({ label, value, Icon, color }) => (
-        <div key={label} className={'panel metric ' + color}>
-          <div className="metric-title">
-            <span className="metric-icon">
-              <Icon size={18} />
-            </span>
-            {label}
-          </div>
-          <p>
-            {value ?? '—'}
-            <span>{color === 'blue' ? 'of 4' : 'mg/dl'}</span>
-          </p>
-          {color === 'blue' && (
-            <div aria-hidden className="segments">
-              {slots.map((s, i) => (
-                <span key={s} className={i < daily.count ? 'filled' : ''} />
-              ))}
-            </div>
-          )}
+    <section aria-label="Daily summary" className="hero">
+      <div className="hero-copy">
+        <div className="metric-title">
+          <Activity size={19} /> Daily average
         </div>
-      ))}
+        {daily.count ? (
+          <p className="average">
+            {daily.average?.toFixed(1)} <span>mg/dl</span>
+          </p>
+        ) : (
+          <p className="fresh">No readings yet.</p>
+        )}
+        <dl className="hero-stats">
+          <div>
+            <dt>
+              <ArrowUpRight size={16} />
+              Highest
+            </dt>
+            <dd>
+              {daily.highest ?? '—'} <span>mg/dl</span>
+            </dd>
+          </div>
+          <div>
+            <dt>
+              <ArrowDownRight size={16} />
+              Lowest
+            </dt>
+            <dd>
+              {daily.lowest ?? '—'} <span>mg/dl</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Readings</dt>
+            <dd>
+              {daily.count} <span>of 4</span>
+            </dd>
+          </div>
+        </dl>
+      </div>
     </section>
   )
 }
-
+function Progress({ count }: { count: number }) {
+  return (
+    <span className="progress" aria-label={count + ' of 4 slots logged'}>
+      <svg viewBox="0 0 32 32" width="31" height="31" aria-hidden>
+        <circle cx="16" cy="16" r="12" fill="none" stroke="var(--line)" strokeWidth="4" />
+        <circle
+          cx="16"
+          cy="16"
+          r="12"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="4"
+          pathLength="4"
+          strokeDasharray={count + ' 4'}
+          transform="rotate(-90 16 16)"
+        />
+      </svg>
+      {count}/4 logged
+    </span>
+  )
+}
 export function RowActions({ reading, open }: { reading: Reading; open: (e: Editor) => void }) {
   return (
     <div className="row-actions">
@@ -131,11 +162,9 @@ function DailyLog({ report: { daily }, open }: ReportProps) {
     <section className="panel log" aria-labelledby="log-heading">
       <div className="panel-head">
         <h2 id="log-heading">Daily log</h2>
-        <span className="muted">{formatDate(daily.from)}</span>
+        <Progress count={daily.count} />
       </div>
-      {!daily.count && (
-        <p className="empty-hint">No readings yet. Pick a time slot to get started.</p>
-      )}
+      {!daily.count && <p className="empty-hint">Choose a time slot to log your first reading.</p>}
       <ul>
         {slots.map((slot) => {
           const reading = daily.readings.find((r) => r.slot === slot)
@@ -168,52 +197,7 @@ function DailyLog({ report: { daily }, open }: ReportProps) {
   )
 }
 
-function MonthlyReports({ report }: { report: Reports }) {
-  return (
-    <section className="panel months" aria-labelledby="months-heading">
-      <div className="panel-head">
-        <h2 id="months-heading">Monthly reports</h2>
-        <span className="muted">Values in mg/dl</span>
-      </div>
-      <div className="month-head" aria-hidden="true">
-        <span>Period</span>
-        <span>Average</span>
-        <span>Highest</span>
-        <span>Lowest</span>
-        <span>Readings</span>
-      </div>
-      {(
-        [
-          ['Month to date', report.monthToDate],
-          ['Previous month', report.previousMonth],
-        ] as const
-      ).map(([name, summary]) => (
-        <div className="month" key={name}>
-          <div>
-            <h3>{name}</h3>
-            <span className="muted">{formatPeriod(summary)}</span>
-          </div>
-          {summary.count ? (
-            <>
-              {[summary.average?.toFixed(1), summary.highest, summary.lowest, summary.count].map(
-                (v, i) => (
-                  <div key={i} className="result">
-                    <span>{['Average', 'Highest', 'Lowest', 'Readings'][i]}</span>
-                    {v}
-                  </div>
-                ),
-              )}
-            </>
-          ) : (
-            <p className="empty-hint">No readings for this period yet.</p>
-          )}
-        </div>
-      ))}
-    </section>
-  )
-}
-
-export function Overview({ report, open }: ReportProps) {
+export function Overview({ report, open, explore }: ReportProps & { explore: () => void }) {
   return (
     <>
       <Stats daily={report.daily} />
@@ -221,7 +205,7 @@ export function Overview({ report, open }: ReportProps) {
         <DailyLog report={report} open={open} />
         <Trend report={report} />
       </div>
-      <MonthlyReports report={report} />
+      <MonthCards report={report} explore={explore} />
     </>
   )
 }

@@ -1,3 +1,4 @@
+import { Theme } from './Theme.js'
 import { useState, type FormEvent } from 'react'
 import { ArrowRight, Eye, EyeOff } from 'lucide-react'
 import { api, errorMessage, type Session } from './api.js'
@@ -36,14 +37,15 @@ export function Auth({
           <Brand />
           <div>
             <h2>
-              One day
+              Your day,
               <br />
-              at a time.
+              in focus.
             </h2>
-            <p>Track your blood glucose readings and see how they change over time.</p>
+            <p>A personal journal for your blood glucose readings.</p>
           </div>
         </aside>
         <div className="auth-right">
+          <Theme />
           <Brand />
           <form key={String(register)} className="auth-form" onSubmit={submit}>
             <h1>{register ? 'Create your account' : 'Welcome back'}</h1>

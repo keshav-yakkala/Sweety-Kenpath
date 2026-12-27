@@ -1,5 +1,11 @@
 import { useState, type FormEvent } from 'react'
-import { slots, validateReading, type Reading, type Slot } from '../../shared/model.js'
+import {
+  slots,
+  validateReading,
+  type Reading,
+  type Reports,
+  type Slot,
+} from '../../shared/model.js'
 import { ApiError, api, errorMessage } from './api.js'
 import { Dialog, SlotIcon, formatDate } from './ui.js'
 
@@ -8,11 +14,12 @@ export type Editor =
 type Props = {
   editor: Editor
   today: string
+  currentDay?: Reports['daily']
   close: () => void
   onSaved: (date: string, message: string) => void
 }
 
-export function ReadingDialog({ editor, today, close, onSaved }: Props) {
+export function ReadingDialog({ editor, today, currentDay, close, onSaved }: Props) {
   const existing = editor.action === 'add' ? undefined : editor.reading
   const [date, setDate] = useState(editor.action === 'add' ? editor.date : editor.reading.date)
   const [slot, setSlot] = useState<Slot>(
@@ -113,11 +120,21 @@ export function ReadingDialog({ editor, today, close, onSaved }: Props) {
                       onChange={() => setSlot(option)}
                     />
                     <SlotIcon slot={option} />
-                    {option}
+                    <span>{option}</span>
+                    {date === currentDay?.from &&
+                      currentDay.readings.some(
+                        (r) => r.slot === option && r.id !== existing?.id,
+                      ) && <span className="occupied" aria-hidden="true" title="Already logged" />}
                   </label>
                 ))}
               </div>
             </fieldset>
+            {date === currentDay?.from &&
+              currentDay.readings.some((r) => r.id !== existing?.id) && (
+                <p className="taken">
+                  <span /> Already logged on this day
+                </p>
+              )}
           </>
         )}
         <div id="form-error">

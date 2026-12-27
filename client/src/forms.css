@@ -2,7 +2,8 @@ body:has(dialog[open]) {
   overflow: hidden;
 }
 dialog {
-  width: min(460px, calc(100% - 28px));
+  background: var(--panel);
+  width: min(486px, calc(100% - 28px));
   border: none;
   border-radius: 22px;
   box-shadow: 0 24px 64px #1b184125;
@@ -11,7 +12,7 @@ dialog {
   max-height: 94svh;
 }
 dialog::backdrop {
-  background: #17163470;
+  background: #102c2c80;
   backdrop-filter: blur(3px);
 }
 .dialog-top,
@@ -25,7 +26,7 @@ dialog::backdrop {
   margin-bottom: 22px;
 }
 .dialog-top h2 {
-  font-size: 23px;
+  font-size: 29px;
 }
 .reading-form {
   display: grid;
@@ -45,25 +46,25 @@ select {
   width: 100%;
   height: 46px;
   color: var(--ink);
-  background: #fff;
+  background: var(--panel);
   font-size: 16px;
   font-weight: 450;
   padding: 0 13px;
-  border: 1px solid #d7d9e6;
+  border: 1px solid var(--line);
   border-radius: 10px;
   display: block;
   margin-top: 7px;
   min-width: 0;
 }
 input::placeholder {
-  color: #77798b;
+  color: var(--muted);
   font-weight: 400;
   font-size: 15px;
 }
 input:not([type='radio']):focus {
   border-color: var(--accent);
   outline: 0;
-  box-shadow: 0 0 0 3px #6552d91a;
+  box-shadow: 0 0 0 3px #2b85652c;
 }
 input[aria-invalid='true']:not([type='radio']) {
   border-color: #c73950;
@@ -126,7 +127,7 @@ legend {
 }
 .slot-options label:has(:checked) {
   border-color: var(--accent);
-  background: #f7f6ff;
+  background: var(--tint);
   color: var(--deep);
   box-shadow: 0 0 0 0.5px var(--accent);
 }
@@ -141,9 +142,9 @@ legend {
 }
 .error {
   font-size: 14px;
-  color: #a32040;
+  color: var(--danger);
   padding: 11px 13px;
-  background: #fff1f2;
+  background: var(--danger-bg);
   border-radius: 10px;
 }
 #form-error:empty {
@@ -177,5 +178,43 @@ legend {
   }
   #value-note {
     margin-top: -9px;
+  }
+}
+
+.taken {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: -8px;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.taken span,
+.occupied {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.occupied {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+input[type='date'] {
+  max-width: 100%;
+}
+@media (max-width: 540px) {
+  dialog {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: none;
+    border-radius: 24px 24px 0 0;
+    padding-bottom: calc(21px + env(safe-area-inset-bottom));
+  }
+  .value-input input[type='text'] {
+    font-size: 24px;
   }
 }

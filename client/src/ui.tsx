@@ -1,6 +1,6 @@
 import type { Summary } from '../../shared/model.js'
 import { useEffect, useRef, type ReactNode } from 'react'
-import { Sunrise, Coffee, Sun, Moon, X, RefreshCw } from 'lucide-react'
+import { Sunrise, Coffee, Soup, Moon, X, RefreshCw } from 'lucide-react'
 import { slots, type Slot } from '../../shared/model.js'
 
 export function Brand() {
@@ -12,7 +12,7 @@ export function Brand() {
   )
 }
 export function SlotIcon({ slot }: { slot: Slot }) {
-  const icons = [Sunrise, Coffee, Sun, Moon] as const
+  const icons = [Sunrise, Coffee, Soup, Moon] as const
   const index = slots.indexOf(slot)
   const Icon = icons[index]!
   return (

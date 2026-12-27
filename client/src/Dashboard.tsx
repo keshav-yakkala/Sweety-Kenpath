@@ -1,3 +1,6 @@
+import { ChartNoAxesCombined } from 'lucide-react'
+import { Theme } from './Theme.js'
+import { ReportsView } from './Reports.js'
 import { useEffect, useRef, useState } from 'react'
 import { History as Clock, LayoutGrid, CheckCircle2, ChevronDown, LogOut, Plus } from 'lucide-react'
 import { slots, type Reports, type User } from '../../shared/model.js'
@@ -75,6 +78,13 @@ function Account({ user, logout }: { user: User; logout: () => void }) {
   )
 }
 
+type View = 'Overview' | 'Reports' | 'History'
+const nav = [
+  ['Overview', LayoutGrid],
+  ['Reports', ChartNoAxesCombined],
+  ['History', Clock],
+] as const
+
 export function Dashboard({
   user,
   today,
@@ -84,7 +94,7 @@ export function Dashboard({
   today: string
   logout: () => void
 }) {
-  const [history, showHistory] = useState(false)
+  const [view, navigate] = useState<View>('Overview')
   const [date, setDate] = useState(today)
   const [editor, setEditor] = useState<Editor>()
   const [version, refresh] = useState(0)
@@ -92,69 +102,95 @@ export function Dashboard({
   const { data, error, retry } = useResource<Reports>('/reports?date=' + date, version)
   useEffect(() => {
     if (!toast) return
-    const timer = window.setTimeout(() => setToast(''), 2800)
+    const timer = window.setTimeout(() => setToast(''), 2700)
     return () => clearTimeout(timer)
   }, [toast, version])
+  function go(next: View) {
+    navigate(next)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+  function choose(day: string) {
+    setDate(day)
+    go('Overview')
+  }
   function saved(day: string, message: string) {
-    showHistory(false)
     setDate(day)
     setToast(message)
     setEditor(undefined)
     refresh((n) => n + 1)
+    if (view !== 'Overview') go('Overview')
   }
+  const first = user.name.split(/\s+/)[0]
   const nextSlot =
     slots.find((slot) => !data?.daily.readings.some((r) => r.slot === slot)) ?? slots[0]
   return (
     <>
-      <header>
-        <div className="container topbar">
-          <Brand />
-          <nav aria-label="Main">
-            <button aria-current={!history ? 'page' : undefined} onClick={() => showHistory(false)}>
-              <LayoutGrid size={17} />
-              Overview
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <header className="sidebar">
+        <Brand />
+        <nav aria-label="Main">
+          {nav.map(([name, Icon]) => (
+            <button
+              key={name}
+              aria-current={view === name ? 'page' : undefined}
+              onClick={() => go(name)}
+            >
+              <Icon size={19} />
+              {name}
             </button>
-            <button aria-current={history ? 'page' : undefined} onClick={() => showHistory(true)}>
-              <Clock size={17} />
-              History
-            </button>
-          </nav>
-          <Account user={user} logout={logout} />
-        </div>
+          ))}
+        </nav>
+        <div className="side-landscape" aria-hidden="true" />
+        <Theme />
+        <Account user={user} logout={logout} />
       </header>
-      <main className="container dashboard">
-        <div className="page-title">
-          <h1>{history ? 'Reading history' : 'Glucose overview'}</h1>
-          {!history && <DayPicker date={date} today={today} choose={setDate} />}
-          <button
-            className="button primary new"
-            onClick={() => setEditor({ action: 'add', date, slot: nextSlot })}
-          >
-            <Plus size={19} />
-            Add reading
-          </button>
+      <main id="main" className="dashboard">
+        <div className="workspace">
+          <div className="page-title">
+            <h1>
+              {view === 'Overview' ? (
+                date === today ? (
+                  <>
+                    Hello, <em>{first}</em>
+                  </>
+                ) : (
+                  'Daily overview'
+                )
+              ) : view === 'History' ? (
+                'Reading history'
+              ) : (
+                'Your reports'
+              )}
+            </h1>
+            {view !== 'History' && <DayPicker date={date} today={today} choose={setDate} />}
+            <button
+              className="button primary new"
+              onClick={() => setEditor({ action: 'add', date, slot: nextSlot })}
+            >
+              <Plus size={19} />
+              Add reading
+            </button>
+          </div>
+          {view === 'History' ? (
+            <History choose={choose} today={today} />
+          ) : error ? (
+            <ErrorState error={error} retry={retry} />
+          ) : !data ? (
+            <Loading />
+          ) : view === 'Reports' ? (
+            <ReportsView report={data} choose={choose} />
+          ) : (
+            <Overview report={data} open={setEditor} explore={() => go('Reports')} />
+          )}
         </div>
-        {history ? (
-          <History
-            today={today}
-            choose={(day) => {
-              setDate(day)
-              showHistory(false)
-            }}
-          />
-        ) : error ? (
-          <ErrorState error={error} retry={retry} />
-        ) : data ? (
-          <Overview report={data} open={setEditor} />
-        ) : (
-          <Loading />
-        )}
-        <footer>Dates follow India Standard Time (IST).</footer>
       </main>
       {editor && (
         <ReadingDialog
           editor={editor}
           today={today}
+          currentDay={data?.daily}
           onSaved={saved}
           close={() => setEditor(undefined)}
         />
