@@ -27,13 +27,21 @@ try {
     let inserted = 0
     for (let date = first; date <= today; date = shiftDay(date, 1)) {
       const day = Number(date.slice(-2))
-      const variation = [0, 4, -6, 2, 9, -3, 1, 12, 5, -4, 2, -6, 0, 7, 4, -2][day % 16]!
+      // Month-specific offsets distinguish the comparison lines and show missing days as gaps.
+      const month = Number(date.slice(5, 7))
+      if (date !== today && day === 12 + (month % 9)) continue
+      const variation = [0, 4, -6, 2, 9, -3, 1, 12, 5, -4, 2, -6, 0, 7, 4, -2][
+        (day + 4 * month) % 16
+      ]!
       for (const [i, slot] of slots.entries()) {
         if (date === today ? i === 3 : (day + i * 3) % 9 === 0) continue
         const value =
           date === today
             ? [94, 132, 118][i]
-            : [92, 129, 116, 120][i]! + variation + ((day * (i + 2)) % 7)
+            : [92, 129, 116, 120][i]! +
+              variation +
+              ((day * (i + 2) + month * i) % 7) +
+              ((month + i) % 5)
         const result = await client.query(
           `INSERT INTO readings (user_id,reading_date,slot,value)
  VALUES ($1,$2,$3,$4) ON CONFLICT (user_id,reading_date,slot) DO NOTHING`,
