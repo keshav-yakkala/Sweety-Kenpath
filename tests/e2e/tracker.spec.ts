@@ -103,6 +103,9 @@ test('mobile layout, date moves, error recovery and automated accessibility chec
   await button(page, 'Add After breakfast').click()
   await axe(page)
   await page.getByLabel('Glucose value', { exact: true }).fill('95')
+  await page.getByLabel('Date', { exact: true }).fill('9999-12-31')
+  await button(page, 'Save reading').click()
+  await expect(page.getByRole('alert')).toHaveText(messages.future)
   await page.getByLabel('Date', { exact: true }).fill('2024-02-29')
   await button(page, 'Save reading').click()
   await expect(page.getByLabel('Report date')).toHaveValue('2024-02-29')
@@ -123,4 +126,31 @@ test('mobile layout, date moves, error recovery and automated accessibility chec
   await button(page, 'Try again').click()
   await expect(page.getByText('No readings yet.', { exact: false })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Monthly reports' })).toContainText('95.0')
+})
+test('browse multiple pages and explore chart readings by keyboard', async ({ page }) => {
+  await register(page, 'history@example.org')
+  for (let i = 1; i <= 13; i++) {
+    const result = await page.request.post('/readings', {
+      headers: { 'X-Sweety': '1' },
+      data: { date: '2024-03-' + String(i).padStart(2, '0'), slot: slots[0], value: 100 + i },
+    })
+    expect(result.status()).toBe(201)
+  }
+  await button(page, 'History').click()
+  await expect(page.getByText('Page 1 of 2')).toBeVisible()
+  await button(page, 'Next').click()
+  await expect(page.getByText('Page 2 of 2')).toBeVisible()
+  await page.getByRole('button', { name: /1 Mar 2024/ }).click()
+  await expect(page.getByLabel('Daily summary')).toContainText('101.0')
+  await page.getByLabel('Report date').fill('2024-03-13')
+  const slider = page.getByRole('slider', { name: 'Explore chart by day' })
+  await expect(slider).toHaveAttribute('aria-valuetext', '13 Mar · 113.0 mg/dl')
+  await slider.focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(slider).toHaveAttribute('aria-valuetext', '12 Mar · 112.0 mg/dl')
+  await page.getByLabel('Chart series').selectOption({ label: slots[0] })
+  await expect(slider).toHaveAttribute('aria-valuetext', '13 Mar · 113 mg/dl')
+  await axe(page)
+  await page.getByLabel('Chart period').selectOption('previous')
+  await expect(page.getByText('No readings to plot for this period.')).toBeVisible()
 })
