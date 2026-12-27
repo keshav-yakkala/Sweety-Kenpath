@@ -8,7 +8,7 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "dev": "concurrently -k -n api,web -c cyan,magenta \"npm:server\" \"npm:client\"",
+    "dev": "concurrently -k -n api,web -c cyan,magenta \"npm:server\" \"node --env-file-if-exists=.env server/wait-for-api.mjs && npm run client\"",
     "server": "node --watch --import tsx server/index.ts",
     "client": "vite",
     "db:migrate": "node --import tsx server/db/migrate.ts",
