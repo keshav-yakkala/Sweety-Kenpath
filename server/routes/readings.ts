@@ -7,6 +7,7 @@ import {
   validateReading,
   type Reading,
   type ReadingInput,
+  type ReadingPage,
 } from '../../shared/model.js'
 import { transaction } from '../db/connection.js'
 import { HttpError } from '../errors.js'
@@ -51,18 +52,32 @@ async function save(db: Pool, userId: string, reading: ReadingInput, id?: string
   })
 }
 
+function positiveInteger(input: unknown, name: string, max: number) {
+  if (typeof input !== 'string' || !/^([1-9][0-9]*)$/.test(input) || Number(input) > max) {
+    throw new HttpError(400, name + ' must be a whole number between 1 and ' + max + '.', name)
+  }
+  return Number(input)
+}
 export function readingsRouter(db: Pool) {
   const router = Router()
   router.param('id', (_req, _res, next, id) => {
     if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id)) throw missing()
     next()
   })
-  router.get('/', async (_req, res) => {
-    const { rows } = await db.query<Reading>(
-      `SELECT ${readingColumns} FROM readings WHERE user_id=$1 ORDER BY reading_date DESC,slot`,
-      [res.locals.userId],
+  router.get('/', async (req, res) => {
+    const page = positiveInteger(req.query.page ?? '1', 'page', 10000000)
+    const limit = positiveInteger(req.query.limit ?? '20', 'limit', 100)
+    // One statement keeps the total and page consistent, even on an empty page.
+    const { rows } = await db.query<Pick<ReadingPage, 'readings' | 'total'>>(
+      `SELECT (SELECT count(*)::int FROM readings WHERE user_id=$1) AS total,
+        COALESCE(json_agg(items), '[]'::json) AS readings
+        FROM (
+          SELECT ${readingColumns} FROM readings WHERE user_id=$1
+          ORDER BY reading_date DESC, slot ASC LIMIT $2 OFFSET $3
+        ) items`,
+      [res.locals.userId, limit, (page - 1) * limit],
     )
-    res.json({ readings: rows })
+    res.json({ ...rows[0], page, limit })
   })
   router.get('/:id', async (req, res) => {
     const { rows } = await db.query<Reading>(

@@ -196,3 +196,26 @@ it('anchors ranges, rounds by reading, excludes later dates and other users, and
   await alice.get('/reports?date=2023-02-29').expect(400)
   await alice.get('/reports?date=9999-12-31').expect(400)
 })
+
+it('paginates per user in stable slot order and validates bounds', async () => {
+  const day = '2020-06-05'
+  const person = request.agent(createApp(store.db, false)).set('X-Sweety', '1')
+  await person
+    .post('/auth/register')
+    .send({ name: 'Pages', email: 'pages@example.org', password: 'testing-pages' })
+    .expect(201)
+  for (const slot of [...slots].reverse())
+    await person.post('/readings').send({ date: day, slot, value: 95 }).expect(201)
+  const first = (await person.get('/readings?page=1&limit=2')).body
+  const second = (await person.get('/readings?page=2&limit=2')).body
+  expect(first).toMatchObject({ page: 1, limit: 2, total: 4 })
+  expect([...first.readings, ...second.readings].map((r) => r.slot)).toEqual(slots)
+  expect((await person.get('/readings?page=9&limit=2')).body).toEqual({
+    page: 9,
+    limit: 2,
+    total: 4,
+    readings: [],
+  })
+  for (const bad of ['page=-1', 'limit=101', 'limit=0', 'page=abc', 'page=1&page=2', 'limit=1.5'])
+    await person.get('/readings?' + bad).expect(400)
+})

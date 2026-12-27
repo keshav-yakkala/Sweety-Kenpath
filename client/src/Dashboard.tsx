@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { CheckCircle2, ChevronDown, LogOut, Plus } from 'lucide-react'
+import { History as Clock, LayoutGrid, CheckCircle2, ChevronDown, LogOut, Plus } from 'lucide-react'
 import { slots, type Reports, type User } from '../../shared/model.js'
 import { api, errorMessage, useResource } from './api.js'
+import { History } from './History.js'
 import { Brand, Loading, ErrorState } from './ui.js'
 import { DayPicker, Overview } from './Overview.js'
 import { ReadingDialog, type Editor } from './ReadingForm.js'
@@ -83,6 +84,7 @@ export function Dashboard({
   today: string
   logout: () => void
 }) {
+  const [history, showHistory] = useState(false)
   const [date, setDate] = useState(today)
   const [editor, setEditor] = useState<Editor>()
   const [version, refresh] = useState(0)
@@ -94,6 +96,7 @@ export function Dashboard({
     return () => clearTimeout(timer)
   }, [toast, version])
   function saved(day: string, message: string) {
+    showHistory(false)
     setDate(day)
     setToast(message)
     setEditor(undefined)
@@ -106,13 +109,23 @@ export function Dashboard({
       <header>
         <div className="container topbar">
           <Brand />
+          <nav aria-label="Main">
+            <button aria-current={!history ? 'page' : undefined} onClick={() => showHistory(false)}>
+              <LayoutGrid size={17} />
+              Overview
+            </button>
+            <button aria-current={history ? 'page' : undefined} onClick={() => showHistory(true)}>
+              <Clock size={17} />
+              History
+            </button>
+          </nav>
           <Account user={user} logout={logout} />
         </div>
       </header>
       <main className="container dashboard">
         <div className="page-title">
-          <h1>Glucose overview</h1>
-          <DayPicker date={date} today={today} choose={setDate} />
+          <h1>{history ? 'Reading history' : 'Glucose overview'}</h1>
+          {!history && <DayPicker date={date} today={today} choose={setDate} />}
           <button
             className="button primary new"
             onClick={() => setEditor({ action: 'add', date, slot: nextSlot })}
@@ -121,7 +134,14 @@ export function Dashboard({
             Add reading
           </button>
         </div>
-        {error ? (
+        {history ? (
+          <History
+            choose={(day) => {
+              setDate(day)
+              showHistory(false)
+            }}
+          />
+        ) : error ? (
           <ErrorState error={error} retry={retry} />
         ) : data ? (
           <Overview report={data} open={setEditor} />

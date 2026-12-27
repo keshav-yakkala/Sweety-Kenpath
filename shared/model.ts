@@ -61,3 +61,10 @@ export function validateReading(input: unknown, today: string): Result {
   if (!isSlot(slot)) return { field: 'slot', error: messages.slot }
   return { data: { date, slot, value } }
 }
+
+export interface ReadingPage {
+  readings: Reading[]
+  total: number
+  page: number
+  limit: number
+}
