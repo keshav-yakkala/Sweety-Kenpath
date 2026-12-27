@@ -1,0 +1,19 @@
+import react from '@vitejs/plugin-react'
+import { defineConfig, loadEnv } from 'vite'
+
+export default defineConfig(({ mode }) => {
+  const { PORT = '3000' } = loadEnv(mode, process.cwd(), '')
+  return {
+    root: 'client',
+    plugins: [react()],
+    build: { outDir: '../dist/client', emptyOutDir: true },
+    server: {
+      port: 5173,
+      strictPort: true,
+      host: '127.0.0.1',
+      proxy: {
+        '^/(auth|readings|reports|health)(/|\\?|$)': 'http://127.0.0.1:' + PORT,
+      },
+    },
+  }
+})
