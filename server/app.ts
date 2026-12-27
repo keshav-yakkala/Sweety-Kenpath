@@ -1,3 +1,5 @@
+import { readingsRouter } from './routes/readings.js'
+import { reportsRouter } from './routes/reports.js'
 import express from 'express'
 import cookieParser from 'cookie-parser'
 import helmet from 'helmet'
@@ -37,6 +39,8 @@ export function createApp(db: Pool, secure = process.env.COOKIE_SECURE === 'true
     res.locals.userId = user.id
     next()
   })
+  app.use('/readings', readingsRouter(db))
+  app.use('/reports', reportsRouter(db))
   app.use(express.static('dist/client'))
   app.use((_req, res) => {
     res.status(404).json({ error: 'Page not found.' })
