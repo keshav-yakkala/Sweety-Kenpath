@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { test, expect, type Page } from '@playwright/test'
 import { AxeBuilder } from '@axe-core/playwright'
 import { slots, messages } from '../../shared/model.js'
@@ -153,4 +154,128 @@ test('browse multiple pages and explore chart readings by keyboard', async ({ pa
   await axe(page)
   await page.getByLabel('Chart period').selectOption('previous')
   await expect(page.getByText('No readings to plot for this period.')).toBeVisible()
+})
+
+async function addExamples(page: Page) {
+  for (const [date, slot, value] of [
+    ['2024-02-01', slots[1], 105],
+    ['2024-02-29', slots[0], 110],
+    ['2024-03-01', slots[1], 115],
+    ['2024-03-29', slots[0], 135],
+    ['2024-03-30', slots[0], 140],
+  ] as const) {
+    const result = await page.request.post('/readings', {
+      headers: { 'X-Sweety': '1' },
+      data: { date, slot, value },
+    })
+    expect(result.status()).toBe(201)
+  }
+}
+
+async function downloadCsv(page: Page, label: string) {
+  const downloaded = page.waitForEvent('download')
+  await button(page, label).click()
+  const file = await downloaded
+  expect(file.suggestedFilename()).toBe('sweety-readings.csv')
+  return await readFile(await file.path(), 'utf8')
+}
+
+test('apply history filters, recover from empty results and download the applied CSV', async ({
+  page,
+}) => {
+  await register(page, 'filters@example.org')
+  await addExamples(page)
+  await button(page, 'History').click()
+  await expect(page.getByRole('heading', { name: '5 readings' })).toBeVisible()
+  const from = page.getByLabel('From', { exact: true })
+  const to = page.getByLabel('To', { exact: true })
+  const search = page.getByRole('searchbox')
+  await from.fill('2024-03-29')
+  await to.fill('2024-02-29')
+  await button(page, 'Apply filters').click()
+  await expect(page.getByRole('alert')).toContainText('Start date must be on or before end date.')
+  await from.fill('2024-02-29')
+  await to.fill('2024-03-29')
+  await page.getByRole('combobox', { name: 'Time slot' }).selectOption(slots[0])
+  await search.fill('fasting')
+  await button(page, 'Apply filters').click()
+  await expect(page.getByRole('heading', { name: '2 readings' })).toBeVisible()
+  await search.fill('600')
+  const csv = await downloadCsv(page, 'Export CSV')
+  expect(csv).toBe(
+    'Date,Time slot,Glucose (mg/dl)\r\n2024-03-29,"Morning (fasting)",135\r\n2024-02-29,"Morning (fasting)",110\r\n',
+  )
+  await button(page, 'Apply filters').click()
+  await expect(button(page, 'Export CSV')).toBeDisabled()
+  await button(page, 'Clear filters').click()
+  await expect(search).toHaveValue('')
+  await expect(page.getByRole('heading', { name: '5 readings' })).toBeVisible()
+  await page.route('**/readings/export.csv*', (r) => r.fulfill({ status: 500 }), { times: 1 })
+  await button(page, 'Export CSV').click()
+  await expect(page.getByRole('alert')).toHaveText('Export failed. Try again.')
+  expect((await downloadCsv(page, 'Export CSV')).trim().split('\n')).toHaveLength(6)
+  await expect(page.getByRole('alert')).not.toBeVisible()
+})
+
+test('compare matching days, export full calendar periods and open a leap day', async ({
+  page,
+}) => {
+  await register(page, 'calendar@example.org')
+  await addExamples(page)
+  await page.getByLabel('Report date').fill('2024-03-31')
+  await button(page, 'Compare periods').click()
+  await expect(page.getByLabel('Matched comparison')).toContainText('29 days each')
+  await expect(page.getByLabel('Matched comparison')).toContainText('+17.5')
+  const chart = page.getByRole('slider')
+  await expect(chart).toHaveAttribute('max', '29')
+  await expect(chart).toHaveAttribute(
+    'aria-valuetext',
+    '29 Mar · 135.0 mg/dl / 29 Feb · 110.0 mg/dl',
+  )
+  await chart.focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(chart).toHaveAttribute('aria-valuetext', '28 Mar · No reading / 28 Feb · No reading')
+  await page.keyboard.press('Home')
+  await expect(chart).toHaveAttribute('aria-valuetext', '1 Mar · 115.0 mg/dl / 1 Feb · 105.0 mg/dl')
+  await page.keyboard.press('Escape')
+  expect(await downloadCsv(page, 'Export Mar CSV')).toContain('2024-03-30')
+  const feb = await downloadCsv(page, 'Export Feb CSV')
+  expect(feb).toContain('2024-02-29')
+  expect(feb).not.toContain('2024-03')
+  await button(page, 'Feb 2024').click()
+  await page.getByRole('button', { name: /29 Feb 2024, 1 of 4/ }).click()
+  await expect(page.getByLabel('Daily summary')).toContainText('110.0')
+  await expect(page.getByLabel('Report date')).toHaveValue('2024-02-29')
+})
+
+test('mobile theme, quick add and navigation remain usable at small widths', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await register(page, 'theme@example.org')
+  await button(page, 'Dark mode').click()
+  await page.reload()
+  await expect(button(page, 'Light mode')).toBeVisible()
+  await button(page, 'Add After dinner').click()
+  await expect(page.getByRole('radio', { name: 'After dinner' })).toBeChecked()
+  await page.getByLabel('Glucose value', { exact: true }).fill('111')
+  await button(page, 'Save reading').click()
+  await expect(page.getByText('1/4 logged')).toBeVisible()
+  for (const view of ['Reports', 'History']) {
+    await button(page, view).click()
+    await expect(
+      page.getByRole('heading', { name: view === 'Reports' ? 'Reading calendar' : '1 reading' }),
+    ).toBeVisible()
+    for (const width of [320, 375, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 850 })
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      )
+    }
+    await page.setViewportSize({ width: 390, height: 844 })
+    await axe(page)
+  }
+  await button(page, 'Light mode').click()
+  await button(page, 'Last 7 days').click()
+  await expect(page.getByRole('heading', { name: '1 reading' })).toBeVisible()
+  await button(page, 'Reset').click()
+  await expect(page.getByLabel('From', { exact: true })).toHaveValue('')
 })
