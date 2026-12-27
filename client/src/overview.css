@@ -1,0 +1,416 @@
+.date-control,
+.date-switch,
+.calendar,
+.panel-head,
+.metric-title,
+.log li,
+.row-actions {
+  display: flex;
+  align-items: center;
+}
+.date-control {
+  gap: 8px;
+}
+.date-switch {
+  border-radius: 11px;
+  padding: 3px;
+}
+.calendar {
+  position: relative;
+  justify-content: center;
+  font-weight: 600;
+  gap: 9px;
+  min-width: 182px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.calendar svg {
+  color: var(--accent);
+}
+.calendar input[type='date'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+  height: 100%;
+  padding: 0;
+}
+.calendar input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.today:disabled {
+  opacity: 1;
+  color: var(--muted);
+  background: transparent;
+  box-shadow: none;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.metric {
+  padding: 21px 23px;
+  position: relative;
+  overflow: hidden;
+}
+.metric-title {
+  gap: 10px;
+  font-size: 15px;
+  color: #535975;
+  font-weight: 600;
+}
+.metric-icon,
+.slot-icon {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 11px;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+.metric p {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 34px;
+  font-weight: 740;
+  letter-spacing: -0.045em;
+  line-height: 1.16;
+  margin-top: 12px;
+}
+.metric p span {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+.metric.violet {
+  background:
+    url('/contours.svg') center right/cover no-repeat,
+    linear-gradient(114deg, #5541cc, #7662ee);
+  border-color: transparent;
+}
+.violet p,
+.violet .metric-title,
+.violet p span {
+  color: white;
+}
+.violet .metric-icon {
+  background: #ffffff25;
+}
+.coral .metric-icon {
+  color: #c3425b;
+  background: #ffebf0;
+}
+.teal .metric-icon {
+  color: #087975;
+  background: #e0f8f3;
+}
+.blue .metric-icon {
+  color: #3e62b4;
+  background: #e9f0ff;
+}
+.segments {
+  position: absolute;
+  bottom: 33px;
+  right: 23px;
+  display: flex;
+  gap: 4px;
+}
+.segments span {
+  border-radius: 4px;
+  background: #edf1fb;
+  width: 16px;
+  height: 7px;
+}
+.segments .filled {
+  background: #708fe4;
+}
+.panel-head {
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 9px;
+  min-height: 36px;
+}
+.main-grid {
+  display: grid;
+  gap: 20px;
+}
+.main-grid .panel,
+.months {
+  min-width: 0;
+  padding: 20px 24px 12px;
+}
+.log ul {
+  padding: 0;
+  list-style: none;
+}
+.log li {
+  gap: 13px;
+  min-height: 65px;
+  padding: 10px 0;
+}
+.log li + li,
+.month {
+  border-top: 1px solid #eceef5;
+}
+.slot-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+.slot-0 {
+  color: #ad6206;
+  background: #fff3d9;
+}
+.slot-1 {
+  color: #b8492d;
+  background: #ffece6;
+}
+.slot-2 {
+  color: #0c817a;
+  background: #e2f7f3;
+}
+.slot-3 {
+  color: #6350ca;
+  background: #eeeaff;
+}
+.slot-name {
+  font-size: 15px;
+  font-weight: 570;
+  letter-spacing: -0.012em;
+  margin-right: auto;
+}
+.log strong {
+  font-size: 19px;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.log strong span {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 450;
+  letter-spacing: 0;
+}
+.row-actions {
+  margin-right: -6px;
+  margin-left: 6px;
+}
+.add-slot {
+  background: var(--tint);
+  padding: 7px 15px;
+  border-radius: 9px;
+}
+.add-slot:hover:enabled {
+  background: #e8e4ff;
+  text-decoration: none;
+}
+.empty-hint {
+  font-size: 14px;
+  color: var(--muted);
+  padding: 8px 0;
+}
+.month-head,
+.month {
+  display: grid;
+  grid-template-columns: 1.7fr repeat(4, 1fr);
+  align-items: center;
+  text-align: center;
+}
+.month-head {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 8px 0 12px;
+}
+.month-head span:first-child,
+.month div:first-child {
+  text-align: left;
+}
+.month {
+  padding: 14px 0;
+}
+.month .muted {
+  display: inline-block;
+  margin-top: 3px;
+}
+.month .empty-hint {
+  grid-column: 2/-1;
+}
+.result {
+  font-weight: 660;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.result span {
+  position: absolute;
+  clip-path: inset(100%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+@media (max-width: 960px) {
+  .metric {
+    padding: 18px;
+  }
+  .segments {
+    display: none;
+  }
+  .stats {
+    gap: 12px;
+  }
+}
+@media (max-width: 740px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .date-control {
+    justify-content: space-between;
+  }
+  .date-switch {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .metric {
+    padding: 15px 16px;
+  }
+  .metric p {
+    font-size: 29px;
+    margin-top: 10px;
+    gap: 5px;
+  }
+  .metric p span {
+    font-size: 13px;
+  }
+  .metric-icon {
+    width: 29px;
+    height: 29px;
+    border-radius: 9px;
+  }
+  .metric-title {
+    font-size: 14px;
+    gap: 8px;
+  }
+  .main-grid {
+    gap: 14px;
+  }
+  .main-grid .panel,
+  .months {
+    padding: 15px 17px 8px;
+  }
+  .panel-head {
+    margin-bottom: 6px;
+  }
+  .month {
+    grid-template-columns: repeat(4, 1fr);
+    text-align: left;
+    gap: 12px 5px;
+  }
+  .month-head {
+    display: none;
+  }
+  .month div:first-child {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .month .empty-hint {
+    grid-column: 1/-1;
+  }
+  .result span {
+    position: static;
+    clip-path: none;
+    height: auto;
+    width: auto;
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .month .muted {
+    margin: 0;
+  }
+}
+@media (max-width: 480px) {
+  .stats {
+    gap: 11px;
+  }
+  .metric {
+    padding: 13px;
+  }
+  .metric-title {
+    font-size: 13px;
+    gap: 7px;
+  }
+  .calendar {
+    font-size: 13px;
+    min-width: 0;
+    flex: 1;
+    gap: 5px;
+  }
+  .log li {
+    gap: 8px;
+    min-height: 62px;
+  }
+  .slot-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .slot-name {
+    font-size: 14px;
+  }
+  .log strong {
+    font-size: 17px;
+  }
+  .log strong span {
+    display: block;
+    font-size: 11px;
+    line-height: 1.05;
+  }
+  .row-actions {
+    margin-left: 0;
+  }
+  .row-actions button {
+    width: 33px;
+    height: 40px;
+  }
+}
+@media (max-width: 370px) {
+  .calendar svg {
+    display: none;
+  }
+  .metric {
+    padding: 12px 9px;
+  }
+  .metric-title {
+    gap: 5px;
+    font-size: 12px;
+  }
+  .metric p {
+    font-size: 25px;
+  }
+  .main-grid .panel,
+  .months {
+    padding: 12px 10px 8px;
+  }
+  .slot-name {
+    font-size: 13px;
+  }
+  .log li {
+    gap: 6px;
+  }
+  .month .muted {
+    font-size: 11px;
+  }
+}
