@@ -1,3 +1,4 @@
+import { historyWhere, historyParams, csv } from './history.js'
 import { Router } from 'express'
 import { DatabaseError, type Pool } from 'pg'
 import { todayInIndia } from '../../shared/calendar.js'
@@ -69,15 +70,23 @@ export function readingsRouter(db: Pool) {
     const limit = positiveInteger(req.query.limit ?? '20', 'limit', 100)
     // One statement keeps the total and page consistent, even on an empty page.
     const { rows } = await db.query<Pick<ReadingPage, 'readings' | 'total'>>(
-      `SELECT (SELECT count(*)::int FROM readings WHERE user_id=$1) AS total,
+      `SELECT (SELECT count(*)::int FROM readings WHERE ${historyWhere}) AS total,
         COALESCE(json_agg(items), '[]'::json) AS readings
         FROM (
-          SELECT ${readingColumns} FROM readings WHERE user_id=$1
-          ORDER BY reading_date DESC, slot ASC LIMIT $2 OFFSET $3
+          SELECT ${readingColumns} FROM readings WHERE ${historyWhere}
+          ORDER BY reading_date DESC, slot ASC LIMIT $6 OFFSET $7
         ) items`,
-      [res.locals.userId, limit, (page - 1) * limit],
+      [...historyParams(res.locals.userId, req.query), limit, (page - 1) * limit],
     )
     res.json({ ...rows[0], page, limit })
+  })
+  router.get('/export.csv', async (req, res) => {
+    const { rows } = await db.query<Reading>(
+      `SELECT ${readingColumns} FROM readings WHERE ${historyWhere}
+         ORDER BY reading_date DESC, slot ASC`,
+      historyParams(res.locals.userId, req.query),
+    )
+    res.attachment('sweety-readings.csv').type('text/csv').send(csv(rows))
   })
   router.get('/:id', async (req, res) => {
     const { rows } = await db.query<Reading>(
