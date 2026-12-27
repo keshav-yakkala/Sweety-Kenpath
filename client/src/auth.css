@@ -19,23 +19,23 @@
 .auth-art {
   display: flex;
   flex-direction: column;
-  gap: 82px;
+  gap: 48px;
   padding: 46px 9%;
   position: relative;
   color: #f8f8ec;
   background:
-    linear-gradient(#103f3b 0 36%, #103f3b00 61%),
-    url('/tide.svg') right bottom/auto 58% no-repeat,
+    linear-gradient(#103f3b 0 49%, #103f3b00 68%),
+    url('/tide.svg') right bottom/auto 51% no-repeat,
     #103f3b;
 }
 .auth-art h2 {
-  font-size: clamp(53px, 5vw, 73px);
+  font-size: clamp(52px, 4.6vw, 67px);
   line-height: 0.99;
   letter-spacing: -0.06em;
 }
 .auth-art p {
   margin-top: 18px;
-  max-width: 310px;
+  max-width: 350px;
   font-size: 16px;
   color: #e7f2df;
 }

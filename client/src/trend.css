@@ -42,7 +42,7 @@
   height: 28px;
   color: var(--accent);
   font-weight: 620;
-  width: 150px;
+  width: 157px;
 }
 .series-select select:has(option:checked[value='']) {
   width: 119px;
@@ -93,7 +93,7 @@
 }
 .grid-line {
   position: absolute;
-  border-bottom: 1px dashed #e5e6f0;
+  border-bottom: 1px dashed var(--line);
   width: 100%;
 }
 .grid-line span {
@@ -103,32 +103,33 @@
 }
 .dot {
   position: absolute;
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: white;
-  border: 2px solid var(--accent);
+  background: var(--panel);
+  border: 1.8px solid currentColor;
 }
 .dot.active {
   width: 10px;
   height: 10px;
-  background: var(--accent);
-  box-shadow: 0 0 0 4px #6555eb26;
+  background: currentColor;
+  border-color: var(--panel);
+  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 19%, transparent);
 }
 .guide {
   position: absolute;
   top: 0;
   bottom: 0;
-  border-left: 1px dashed #7262d6;
+  border-left: 1px dashed var(--muted);
   pointer-events: none;
 }
 .guide span {
   position: absolute;
   top: -26px;
-  white-space: nowrap;
-  background: #26263d;
-  color: white;
+  white-space: pre;
+  background: var(--ink);
+  color: var(--panel);
   border-radius: 6px;
   padding: 5px 10px;
 }
@@ -177,7 +178,7 @@
     font-size: 12px;
   }
   .series-select select {
-    width: 142px;
+    width: 152px;
   }
   .series-select select:has(option:checked[value='']) {
     width: 111px;
@@ -196,5 +197,55 @@
   }
   .period-select svg {
     right: 4px;
+  }
+}
+.trace {
+  color: var(--accent);
+}
+.trace.prior {
+  color: var(--orange);
+}
+.expanded .plot {
+  min-height: 220px;
+}
+.expanded > p {
+  margin-top: 10px;
+}
+.legend,
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend {
+  gap: 13px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.legend span::before {
+  content: '';
+  width: 18px;
+  border-top: 3px solid var(--accent);
+}
+.legend span + span::before {
+  border-top: 3px dashed var(--orange);
+}
+.chart-meta {
+  flex-wrap: wrap;
+}
+.select-wrap select option {
+  color: var(--ink);
+  background: var(--panel);
+}
+@media (max-width: 600px) {
+  .legend {
+    font-size: 12px;
+    gap: 8px;
+  }
+  .chart .panel-head {
+    flex-wrap: wrap;
+  }
+  .expanded .plot {
+    min-height: 175px;
   }
 }
