@@ -190,7 +190,7 @@ export function Trend({ report, expanded = false }: { report: Reports; expanded?
           <ChevronDown size={14} />
         </div>
         {prior.length ? (
-          <div className="legend">
+          <div className="chart-legend">
             <span>{formatDate(range.from, { month: 'short' })}</span>
             <span>{formatDate(report.previousMonth.from, { month: 'short' })}</span> mg/dl
           </div>

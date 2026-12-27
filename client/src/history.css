@@ -1,9 +1,8 @@
 .filters {
   display: grid;
-  grid-template-columns: minmax(170px, 1.65fr) minmax(150px, 1fr) minmax(138px, 1fr) minmax(
-      138px,
-      1fr
-    ) auto;
+  grid-template-columns:
+    minmax(170px, 1.65fr) minmax(150px, 1fr) minmax(138px, 1fr) minmax(138px, 1fr)
+    auto;
   gap: 13px;
   align-items: end;
 }
@@ -166,4 +165,9 @@
   .filters label {
     grid-column: 1/-1;
   }
+}
+
+.history .panel-head > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }

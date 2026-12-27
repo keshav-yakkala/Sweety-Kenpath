@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { isDate } from '../../shared/calendar.js'
 import { CalendarDays, ArrowUpRight, ChevronRight } from 'lucide-react'
 import type { Reports, Summary } from '../../shared/model.js'
 import { comparison, signed, dayOfMonth } from './insights.js'
@@ -156,6 +157,7 @@ export function Calendar({ report, choose }: Props) {
           <button
             key={range.from}
             aria-pressed={previous === Boolean(i)}
+            disabled={!isDate(range.from)}
             onClick={() => setPrevious(Boolean(i))}
           >
             {formatDate(range.from, { month: 'short', year: 'numeric' })}
@@ -176,6 +178,7 @@ export function Calendar({ report, choose }: Props) {
             className={'level-' + counts[i]}
             aria-current={date === report.daily.from ? 'date' : undefined}
             aria-label={`${formatDate(date)}, ${counts[i]} of 4 readings`}
+            title={`${formatDate(date)} · ${counts[i]} of 4 readings`}
             onClick={() => choose(date)}
           >
             {i + 1}
@@ -200,7 +203,7 @@ export function ReportsView({ report, choose }: Props) {
       <MonthCards report={report} />
       <div className="insight-grid">
         <Compare report={report} />
-        <Calendar report={report} choose={choose} />
+        <Calendar key={report.daily.from} report={report} choose={choose} />
       </div>
       <Trend report={report} expanded />
       <button className="link back-day" onClick={() => choose(report.daily.from)}>

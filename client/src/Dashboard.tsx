@@ -1,8 +1,15 @@
-import { ChartNoAxesCombined } from 'lucide-react'
 import { Theme } from './Theme.js'
 import { ReportsView } from './Reports.js'
 import { useEffect, useRef, useState } from 'react'
-import { History as Clock, LayoutGrid, CheckCircle2, ChevronDown, LogOut, Plus } from 'lucide-react'
+import {
+  ChartNoAxesCombined,
+  History as Clock,
+  LayoutGrid,
+  CheckCircle2,
+  ChevronDown,
+  LogOut,
+  Plus,
+} from 'lucide-react'
 import { slots, type Reports, type User } from '../../shared/model.js'
 import { api, errorMessage, useResource } from './api.js'
 import { History } from './History.js'

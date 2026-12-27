@@ -1,6 +1,3 @@
-.main-grid {
-  grid-template-columns: minmax(405px, 0.91fr) minmax(0, 1.09fr);
-}
 .chart {
   display: flex;
   flex-direction: column;
@@ -148,9 +145,6 @@
   color: var(--accent);
 }
 @media (max-width: 975px) {
-  .main-grid {
-    grid-template-columns: 1fr;
-  }
   .plot {
     min-height: 200px;
   }
@@ -211,23 +205,23 @@
 .expanded > p {
   margin-top: 10px;
 }
-.legend,
-.legend span {
+.chart-legend,
+.chart-legend span {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.legend {
+.chart-legend {
   gap: 13px;
   color: var(--muted);
   font-size: 13px;
 }
-.legend span::before {
+.chart-legend span::before {
   content: '';
   width: 18px;
   border-top: 3px solid var(--accent);
 }
-.legend span + span::before {
+.chart-legend span + span::before {
   border-top: 3px dashed var(--orange);
 }
 .chart-meta {
@@ -238,7 +232,7 @@
   background: var(--panel);
 }
 @media (max-width: 600px) {
-  .legend {
+  .chart-legend {
     font-size: 12px;
     gap: 8px;
   }
