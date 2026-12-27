@@ -18,12 +18,14 @@
   overflow: hidden;
 }
 .auth-art {
-  background: #5341ba url('/dawn.svg') center bottom/cover;
+  background:
+    linear-gradient(#34239842 40%, transparent 62%),
+    #5341ba url('/dawn.svg') center bottom/cover;
   color: #fff;
   padding: 44px 11%;
   display: flex;
   flex-direction: column;
-  gap: 72px;
+  gap: 39px;
 }
 .auth-art .brand img {
   filter: brightness(0) invert(1);

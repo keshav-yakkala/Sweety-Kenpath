@@ -47,15 +47,12 @@ function Account({ user, logout }: { user: User; logout: () => void }) {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)
       }}
     >
-      <button
-        ref={toggle}
-        className="profile"
-        aria-label="Account"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        <span className="avatar">{initials}</span>
+      <button ref={toggle} className="profile" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span className="avatar" aria-hidden="true">
+          {initials}
+        </span>
         <span className="name">{user.name}</span>
+        <span className="sr-only"> account</span>
         <ChevronDown size={16} />
       </button>
       {open && (

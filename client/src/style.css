@@ -305,7 +305,11 @@ footer {
     gap: 16px;
   }
   .name {
-    display: none;
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
   }
 }
 @media (max-width: 600px) {
@@ -363,4 +367,12 @@ footer {
     transition: none !important;
     animation: none !important;
   }
+}
+
+.sr-only {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
