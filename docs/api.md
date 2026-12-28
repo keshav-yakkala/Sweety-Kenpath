@@ -9,8 +9,8 @@ Clients should reuse that cookie.
 
 | Method and path                 | Request                         | Result                                           |
 | ------------------------------- | ------------------------------- | ------------------------------------------------ |
-| `POST /auth/register`           | `name`, `email`, `password`     | 201 with user and today's date                   |
-| `POST /auth/login`              | `email`, `password`             | 200 with user and today's date                   |
+| `POST /auth/register`           | `name`, `email`, `password`     | 201 with patient and today's date                |
+| `POST /auth/login`              | `email`, `password`             | 200 with user, role and today's date             |
 | `GET /auth/me`                  | Session cookie if available     | 200 with user or null and today's date           |
 | `POST /auth/logout`             | Session cookie                  | 204 and session revocation                       |
 | `GET /readings?page=1&limit=20` | Page starts at 1, limit 1–100   | `readings`, `page`, `limit`, `total`             |
@@ -127,3 +127,59 @@ Implementation references include OWASP's [password storage](https://cheatsheets
 [session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
 and [CSRF prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
 guidance.
+
+## Patients and doctors
+
+| Method and path                                           | Access          | Result                                    |
+| --------------------------------------------------------- | --------------- | ----------------------------------------- |
+| `GET /doctor/patients`                                    | Doctor          | Assigned IDs and display names only       |
+| `GET /doctor/patients/:patientId/reports?date=2026-10-15` | Assigned doctor | Same report shape as the patient's report |
+
+Registration ignores client-supplied roles and creates a patient. A session resolves the current
+role on every request. Patients receive 403 on doctor routes. Doctors receive 403 on the patient
+CRUD, history, export and personal report routes. A patient outside the doctor's roster and an
+unknown identifier both return 404. The [doctor route](../server/routes/doctor.ts) checks
+assignment before the cache. Removing an assignment denies the next request, even for a warm
+report. The open doctor screen refreshes when it regains focus and every minute. Reloading the
+workspace also reloads the list of names. Previously displayed information cannot be recalled.
+
+Provisioning is intentionally administrative. In a disposable database, an administrator can
+associate existing accounts with a parameterized insert into `doctor_patients(doctor_id,patient_id)`
+and revoke access by deleting the pair. [Composite foreign keys](../server/db/002_care_team.sql)
+require the first account to be a doctor and the other to be a patient. There is no public
+role switch or endpoint for assigning oneself.
+
+## Cache consistency
+
+1. The authenticated account lookup or assignment query reads the patient's `report_revision`.
+   A PostgreSQL [trigger](../server/db/003_report_versions.sql) advances it in the transaction
+   that inserts, edits, moves or deletes a reading. Rollbacks also roll back the revision.
+2. The [Redis cache](../server/cache.ts) stores one hash per namespace, format, owner UUID and
+   revision. Each field is an ISO selection date. Entries include the complete three-period report,
+   so moving one reading to another month can affect several dates.
+3. A successful API write unlinks the prior generation. If Redis is unavailable or an in-flight
+   reader refills an old generation, the next authorized lookup still uses the committed revision.
+   Old hashes expire 180 seconds after their last fill. A request already in progress may return
+   its earlier snapshot. A new request after commit sees the new revision.
+4. Missing or disconnected Redis bypasses caching. Cache commands have a short timeout and
+   requests fall back to PostgreSQL on errors. Inspect `X-Report-Cache` for `HIT`, `MISS` or
+   `BYPASS`. A miss means the app queried PostgreSQL while the cache was connected.
+
+Use a distinct namespace for each installation. Change it after restoring a database backup
+to prevent reuse of older revision numbers. Treat Redis as private storage because reports contain
+reading data. API responses stay `no-store`. Only build assets with hashed filenames under
+`/assets` are marked immutable.
+
+## Reminder processing
+
+The [worker](../server/reminders.ts) upserts one BullMQ scheduler named `evening-log` with the
+six-field pattern `0 0 20 * * *` in `Asia/Kolkata`. Multiple processes can share the same
+namespace. A manual run uses a separate job on the same queue. The worker uses the due day
+to skip delayed retries that have crossed midnight.
+
+A left join counts patients with no entries. An insert-select writes qualifying counts below four.
+The [log primary key](../server/db/004_reminder_log.sql) is the patient and civil date. Conflicts
+are ignored, so retries and concurrent workers cannot insert duplicate rows. The count is a
+snapshot taken at processing time. Later readings do not rewrite it. A missed day is not backfilled.
+No email address, glucose value or name appears in the worker output. No external notification
+provider is involved. A Redis outage pauses scheduling until the worker reconnects.
