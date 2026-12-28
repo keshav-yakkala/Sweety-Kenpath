@@ -78,5 +78,4 @@ it.skipIf(!url)(
       await storage.close()
     }
   },
-  30000,
 )
