@@ -1,4 +1,6 @@
-import { useState, type FormEvent } from 'react'
+import { RowActions } from './Overview.js'
+import type { Editor } from './ReadingForm.js'
+import { useEffect, useState, type FormEvent } from 'react'
 import { ChevronLeft, ChevronRight, Search, SearchX, RotateCcw } from 'lucide-react'
 import { slots, type ReadingPage } from '../../shared/model.js'
 import { monthStart, shiftDay } from '../../shared/calendar.js'
@@ -9,14 +11,24 @@ import { Export } from './Export.js'
 const blank = { q: '', slot: '', from: '', to: '' }
 type Filters = typeof blank
 
-export function History({ choose, today }: { choose: (day: string) => void; today: string }) {
+export function History({
+  choose,
+  today,
+  open,
+  version,
+}: {
+  choose: (day: string) => void
+  today: string
+  open: (editor: Editor) => void
+  version: number
+}) {
   const [page, setPage] = useState(1)
   const [draft, edit] = useState(blank)
   const [query, setQuery] = useState('')
   const [warning, warn] = useState('')
   const { data, error, retry } = useResource<ReadingPage>(
     `/readings?limit=12&page=${page}&${query}`,
-    0,
+    version,
   )
   function apply(filters: Filters) {
     if (filters.from && filters.to && filters.from > filters.to) {
@@ -40,7 +52,12 @@ export function History({ choose, today }: { choose: (day: string) => void; toda
     apply(draft)
   }
   const active = new URLSearchParams(query)
+  const pending = Object.entries(draft).some(([k, v]) => v.trim() !== (active.get(k) ?? ''))
+  const lastMonth = shiftDay(monthStart(today), -1)
   const pages = data ? Math.max(1, Math.ceil(data.total / data.limit)) : 0
+  useEffect(() => {
+    if (pages && page > pages) setPage(pages)
+  }, [pages, page])
   return (
     <>
       <form className="panel filters" noValidate onSubmit={submit} onChange={() => warn('')}>
@@ -102,9 +119,21 @@ export function History({ choose, today }: { choose: (day: string) => void; toda
           >
             This month
           </button>
+          <button
+            type="button"
+            className="pill"
+            onClick={() => apply({ ...draft, from: monthStart(lastMonth), to: lastMonth })}
+          >
+            Last month
+          </button>
           <button type="button" className="link" onClick={() => apply(blank)}>
             <RotateCcw size={15} /> Reset
           </button>
+          {pending && !warning && (
+            <p className="pending" role="status">
+              Apply changes to update results and exports.
+            </p>
+          )}
           {warning && (
             <span className="error" role="alert">
               {warning}
@@ -146,18 +175,27 @@ export function History({ choose, today }: { choose: (day: string) => void; toda
               )}
             </div>
           )}
+          <div className="column-labels" aria-hidden>
+            <span>Date</span>
+            <span>Time slot</span>
+            <span>Glucose</span>
+            <span>Actions</span>
+          </div>
           <ul>
             {data.readings.map((r) => (
               <li key={r.id}>
                 <button className="history-row" onClick={() => choose(r.date)}>
                   <SlotIcon slot={r.slot} />
-                  <span className="history-date">{formatDate(r.date)}</span>
+                  <span className="history-date">
+                    {formatDate(r.date)} <small>{formatDate(r.date, { weekday: 'short' })}</small>
+                  </span>
                   <span>{r.slot}</span>
                   <strong>
                     {r.value} <span>mg/dl</span>
                   </strong>
                   <ChevronRight size={17} />
                 </button>
+                <RowActions reading={r} open={open} />
               </li>
             ))}
           </ul>

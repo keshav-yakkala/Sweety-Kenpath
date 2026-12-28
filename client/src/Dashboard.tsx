@@ -198,11 +198,11 @@ function Workspace({
     go('Overview')
   }
   function saved(day: string, message: string) {
-    setDate(day)
+    if (view !== 'History' || editor?.action === 'add') setDate(day)
     setToast(message)
     setEditor(undefined)
     refresh((n) => n + 1)
-    if (view !== 'Overview') go('Overview')
+    if (view !== 'Overview' && (view !== 'History' || editor?.action === 'add')) go('Overview')
   }
   const first = user.name.split(/\s+/)[0]
   const nextSlot =
@@ -269,7 +269,7 @@ function Workspace({
           </div>
           <div className="view" key={view}>
             {view === 'History' ? (
-              <History choose={choose} today={today} />
+              <History choose={choose} today={today} open={setEditor} version={version} />
             ) : error ? (
               <ErrorState error={error} retry={retry} />
             ) : !data ? (
@@ -291,6 +291,7 @@ function Workspace({
         <ReadingDialog
           editor={editor}
           today={today}
+          checkSlots
           currentDay={data?.daily}
           onSaved={saved}
           close={() => setEditor(undefined)}

@@ -218,3 +218,46 @@ input[type='date'] {
     font-size: 24px;
   }
 }
+.delete-summary {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  background: var(--muted-panel);
+  padding: 17px;
+  border-radius: 14px;
+}
+.delete-summary > strong {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.delete-summary p {
+  color: var(--muted);
+  font-size: 13px;
+}
+.reading-form .actions {
+  margin-top: 4px;
+}
+.reading-form label,
+.reading-form legend {
+  font-weight: 680;
+}
+.reading-form .value-input input {
+  color: var(--deep);
+  font-size: 26px;
+  border-radius: 13px;
+}
+.reading-form .slot-options label:has(:checked) {
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.reading-form .slot-options label:hover {
+  border-color: var(--accent);
+}
+@media (max-width: 410px) {
+  .reading-form .taken {
+    font-size: 11px;
+  }
+  .delete-summary {
+    padding: 12px;
+    font-size: 13px;
+  }
+}

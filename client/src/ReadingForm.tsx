@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react'
+import { isDate } from '../../shared/calendar.js'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   slots,
   validateReading,
@@ -6,7 +7,7 @@ import {
   type Reports,
   type Slot,
 } from '../../shared/model.js'
-import { ApiError, api, errorMessage } from './api.js'
+import { ApiError, api, errorMessage, useResource } from './api.js'
 import { Dialog, SlotIcon, formatDate } from './ui.js'
 
 export type Editor =
@@ -15,11 +16,19 @@ type Props = {
   editor: Editor
   today: string
   currentDay?: Reports['daily']
+  checkSlots?: boolean
   close: () => void
   onSaved: (date: string, message: string) => void
 }
 
-export function ReadingDialog({ editor, today, currentDay, close, onSaved }: Props) {
+export function ReadingDialog({
+  editor,
+  today,
+  currentDay,
+  checkSlots = false,
+  close,
+  onSaved,
+}: Props) {
   const existing = editor.action === 'add' ? undefined : editor.reading
   const [date, setDate] = useState(editor.action === 'add' ? editor.date : editor.reading.date)
   const [slot, setSlot] = useState<Slot>(
@@ -29,6 +38,22 @@ export function ReadingDialog({ editor, today, currentDay, close, onSaved }: Pro
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<{ message: string; field?: string }>()
   const isDelete = editor.action === 'delete'
+  const needsDay =
+    checkSlots && !isDelete && date !== currentDay?.from && isDate(date) && date <= today
+  const remote = useResource<Reports>(needsDay ? '/reports?date=' + date : null, 0)
+  const day = date === currentDay?.from ? currentDay : remote.data?.daily
+  const taken = day?.readings.filter((r) => r.id !== existing?.id) ?? []
+  const form = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    if (!error) return
+    const target =
+      error.field === 'slot'
+        ? 'input[type=radio]:checked'
+        : error.field === 'date'
+          ? 'input[type=date]'
+          : '[data-focus]'
+    form.current?.querySelector<HTMLInputElement>(target)?.focus()
+  }, [error])
   const title = isDelete ? 'Delete reading?' : existing ? 'Edit reading' : 'Add reading'
   const url = existing ? '/readings/' + existing.id : '/readings'
   async function submit(event: FormEvent) {
@@ -63,22 +88,32 @@ export function ReadingDialog({ editor, today, currentDay, close, onSaved }: Pro
   return (
     <Dialog title={title} close={close} busy={busy}>
       <form
+        ref={form}
         noValidate
+        aria-busy={busy}
         className="reading-form"
         onSubmit={submit}
         onChange={() => setError(undefined)}
       >
         {isDelete ? (
-          <p>
-            Remove the <strong>{slot}</strong> reading of <strong>{raw} mg/dl</strong> for{' '}
-            {formatDate(date)}? This can’t be undone.
-          </p>
+          <>
+            <div className="delete-summary">
+              <SlotIcon slot={slot} />
+              <div>
+                <strong>{slot}</strong>
+                <p>{formatDate(date)}</p>
+              </div>
+              <strong>{raw} mg/dl</strong>
+            </div>
+            <p>Removing this entry changes your daily and monthly reports. This can’t be undone.</p>
+          </>
         ) : (
           <>
             <label>
               Glucose value
               <span className="value-input">
                 <input
+                  disabled={busy}
                   data-focus
                   type="text"
                   inputMode="numeric"
@@ -99,6 +134,8 @@ export function ReadingDialog({ editor, today, currentDay, close, onSaved }: Pro
               Date
               <input
                 type="date"
+                disabled={busy}
+                min="0001-01-01"
                 required
                 value={date}
                 max={today}
@@ -107,7 +144,7 @@ export function ReadingDialog({ editor, today, currentDay, close, onSaved }: Pro
                 onChange={(e) => setDate(e.target.value)}
               />
             </label>
-            <fieldset aria-describedby="form-error">
+            <fieldset disabled={busy} aria-describedby="form-error">
               <legend>Time slot</legend>
               <div className="slot-options">
                 {slots.map((option) => (
@@ -115,26 +152,38 @@ export function ReadingDialog({ editor, today, currentDay, close, onSaved }: Pro
                     <input
                       type="radio"
                       name="slot"
+                      aria-description={
+                        taken.some((r) => r.slot === option)
+                          ? 'Already logged on this date'
+                          : undefined
+                      }
                       checked={slot === option}
                       aria-invalid={error?.field === 'slot'}
                       onChange={() => setSlot(option)}
                     />
                     <SlotIcon slot={option} />
                     <span>{option}</span>
-                    {date === currentDay?.from &&
-                      currentDay.readings.some(
-                        (r) => r.slot === option && r.id !== existing?.id,
-                      ) && <span className="occupied" aria-hidden="true" title="Already logged" />}
+                    {taken.some((r) => r.slot === option) && (
+                      <span className="occupied" aria-hidden="true" title="Already logged" />
+                    )}
                   </label>
                 ))}
               </div>
             </fieldset>
-            {date === currentDay?.from &&
-              currentDay.readings.some((r) => r.id !== existing?.id) && (
+            {needsDay && !day ? (
+              <p className="taken" role="status">
+                {remote.error
+                  ? 'Slot check unavailable. Saving will check for duplicates.'
+                  : 'Checking time slots…'}
+              </p>
+            ) : (
+              day && (
                 <p className="taken">
-                  <span /> Already logged on this day
+                  <span /> {taken.length} of 4 already logged{' '}
+                  {taken.length > 0 ? '· Dots mark occupied slots' : ''}
                 </p>
-              )}
+              )
+            )}
           </>
         )}
         <div id="form-error">
