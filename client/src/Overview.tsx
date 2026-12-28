@@ -214,13 +214,15 @@ export function Overview({
 }: ReportProps & { explore: () => void; choose: (date: string) => void }) {
   return (
     <>
-      <Stats daily={report.daily} />
       <div className="main-grid">
+        <div className="day-stack">
+          <Stats daily={report.daily} />
+          <Week report={report} choose={choose} />
+        </div>
         <DailyLog report={report} open={open} />
         <Trend report={report} />
+        <MonthCards report={report} explore={explore} />
       </div>
-      <Week report={report} choose={choose} />
-      <MonthCards report={report} explore={explore} />
     </>
   )
 }

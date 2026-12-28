@@ -53,106 +53,105 @@
 .today:disabled {
   display: none;
 }
+
+.day-stack {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
 .hero {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
-  min-height: 245px;
-  position: relative;
-  border-radius: 26px;
-  overflow: hidden;
-  background: #103f3b;
-  color: #fffdf0;
-  isolation: isolate;
+  min-height: 243px;
+  background: #471d3c;
+  color: #fff9f3;
 }
-.hero::before {
+.hero:before,
+.hero:after {
   content: '';
   position: absolute;
   inset: 0;
-  background: url('/tide.svg') right center/auto 100% no-repeat;
   z-index: -2;
+  background: url('/valley.svg') right center/auto 100% no-repeat;
 }
-.hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
+.hero:after {
+  background:
+    linear-gradient(
+      90deg,
+      #471d3c 1%,
+      #471d3cfa 20%,
+      #471d3cda 32%,
+      #471d3c44 51%,
+      transparent 72%
+    ),
+    linear-gradient(0deg, #35132dbd, transparent 36%);
   z-index: -1;
-  background: linear-gradient(90deg, #103f3b 0%, #103f3bf2 25%, #103f3b00 58%);
 }
 .hero-copy {
-  padding: 29px 38px 30px;
+  padding: 26px 32px;
 }
 .metric-title {
   gap: 9px;
-  letter-spacing: 0.02em;
-  font-size: 15px;
-  font-weight: 600;
-  color: #e4f3e8;
+  font-size: 14px;
+  letter-spacing: 0.015em;
+  font-weight: 660;
 }
 .metric-title svg {
-  color: #caf3a6;
+  color: #ffc286;
 }
 .average,
 .fresh {
   font-family: var(--display);
-  font-weight: 450;
+  line-height: 1.05;
+  font-size: clamp(60px, 5.5vw, 79px);
+  margin: 7px 0 24px;
   letter-spacing: -0.065em;
-  font-size: clamp(65px, 6vw, 83px);
-  line-height: 1.08;
-  margin: 4px 0 20px;
+  font-weight: 450;
+}
+.fresh {
+  font-size: 32px;
+  margin: 20px 0;
 }
 .average span,
 .hero-stats dd span {
-  font-family: var(--body);
-  font-weight: 550;
-  color: #d9e8db;
-  font-size: 16px;
+  color: #ffdee6;
+  font: 550 16px var(--body);
   letter-spacing: 0;
 }
-.fresh {
-  font-size: 37px;
-  letter-spacing: -0.035em;
-  margin: 21px 0 27px;
-}
 .hero-stats {
-  gap: 25px;
+  gap: 23px;
 }
 .hero-stats div + div {
-  border-left: 1px solid #daead951;
-  padding-left: 25px;
+  padding-left: 23px;
+  border-left: 1px solid #fff4;
 }
 .hero-stats dt {
   font-size: 13px;
   gap: 5px;
-  font-weight: 580;
-  color: #d5e9df;
+  color: #ffeff1;
+  font-weight: 600;
 }
-.hero-stats div:first-child svg {
-  color: #ffc293;
-}
-.hero-stats div:nth-child(2) svg {
-  color: #afebd6;
+.hero-stats dt svg {
+  color: #ffcead;
 }
 .hero-stats dd {
-  font-weight: 730;
   font-size: 21px;
-  line-height: 1.4;
-  letter-spacing: -0.025em;
+  font-weight: 730;
+  letter-spacing: -0.03em;
 }
 .hero-stats dd span {
   font-size: 12px;
 }
 .main-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.16fr) minmax(419px, 0.94fr);
-  gap: 20px;
-}
-.main-grid .chart {
-  grid-column: 1;
-  grid-row: 1;
-}
-.log {
-  grid-column: 2;
-  grid-row: 1;
+  grid-template-columns: minmax(0, 1.4fr) minmax(399px, 1fr);
+  gap: var(--gap);
 }
 .progress {
   gap: 6px;
@@ -164,7 +163,8 @@
   margin-top: 10px;
 }
 .log li {
-  min-height: 64px;
+  min-height: 65px;
+  flex: 1;
   padding: 9px 0;
   gap: 12px;
 }
@@ -174,7 +174,7 @@
 .slot-icon {
   width: 39px;
   height: 39px;
-  border-radius: 50%;
+  border-radius: 14px;
   flex-shrink: 0;
   display: inline-grid;
   place-items: center;
@@ -219,7 +219,7 @@
   margin-right: -6px;
 }
 .row-actions .icon-button {
-  width: 33px;
+  width: 36px;
 }
 .add-slot {
   border-radius: 28px;
@@ -233,15 +233,46 @@
   color: var(--on-accent);
   text-decoration: none;
 }
-@media (min-width: 1450px) {
-  .hero {
-    min-height: 263px;
-  }
+
+.log {
+  display: flex;
+  flex-direction: column;
 }
-@media (max-width: 1200px) {
+.log ul {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.log .progress {
+  padding: 3px 11px 3px 5px;
+  border-radius: 30px;
+  background: var(--tint);
+  font-size: 12px;
+}
+.progress svg {
+  width: 25px;
+  height: 25px;
+}
+.progress circle:first-child {
+  stroke: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+.log li:hover .slot-name {
+  color: var(--accent);
+}
+.log li strong {
+  font-variant-numeric: tabular-nums;
+}
+.add-slot {
+  min-height: 37px;
+}
+.no-data {
+  color: #ffdee5;
+  font-size: 13px;
+  margin: -7px 0 18px;
+}
+@media (max-width: 1120px) {
   .main-grid {
-    gap: 16px;
-    grid-template-columns: minmax(0, 1fr) minmax(370px, 0.92fr);
+    grid-template-columns: minmax(0, 1.26fr) minmax(355px, 1fr);
   }
   .log li {
     gap: 8px;
@@ -251,157 +282,235 @@
     line-height: 1;
   }
   .hero-copy {
-    padding: 26px 30px;
-  }
-  .hero {
-    min-height: 223px;
+    padding: 24px;
   }
   .hero-stats {
-    gap: 18px;
+    gap: 17px;
   }
   .hero-stats div + div {
-    padding-left: 18px;
+    padding-left: 17px;
+  }
+  .hero:before {
+    background-position: 77% center;
+  }
+  .hero:after {
+    background:
+      linear-gradient(90deg, #411637 0%, #411637c9 38%, transparent 85%),
+      linear-gradient(0deg, #411637ce, transparent 46%);
   }
 }
-@media (max-width: 885px) {
+@media (max-width: 930px) and (min-width: 801px) {
   .main-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) 345px;
   }
-  .log,
-  .main-grid .chart {
-    grid-column: auto;
-    grid-row: auto;
+  .hero:before {
+    background-position: 81% center;
+  }
+  .hero-stats {
+    gap: 10px;
+  }
+  .hero-stats div + div {
+    padding-left: 10px;
+  }
+  .hero-stats dd span {
+    font-size: 10px;
+  }
+  .hero-copy {
+    padding: 18px;
+  }
+  .log li .slot-name {
+    font-size: 13px;
+  }
+  .slot-icon {
+    width: 33px;
+    height: 33px;
+  }
+  .log li {
+    gap: 6px;
+  }
+  .calendar {
+    min-width: 151px;
+  }
+  .calendar svg {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  .main-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero {
+    min-height: 225px;
+  }
+  .hero-copy {
+    padding: 24px;
   }
   .log li strong span {
     display: inline;
   }
   .log li {
-    gap: 15px;
+    gap: 10px;
+    min-height: 61px;
   }
-  .hero::after {
-    background: linear-gradient(90deg, #103f3b 0%, #103f3bf0 34%, #103f3b00 66%);
-  }
-}
-@media (max-width: 760px) {
   .date-control {
-    justify-content: space-between;
+    display: flex;
+    gap: 6px;
   }
   .date-switch {
     flex: 1;
-    justify-content: space-between;
-  }
-  .hero {
-    min-height: 206px;
-    border-radius: 20px;
-  }
-  .hero-copy {
-    padding: 23px 24px;
-    width: 100%;
-  }
-  .hero-stats {
-    gap: 16px;
-  }
-  .hero-stats div + div {
-    padding-left: 16px;
+    min-width: 0;
   }
   .calendar {
-    min-width: 0;
     flex: 1;
+    min-width: 0;
+    font-size: 13px;
   }
-  .row-actions .icon-button {
-    width: 36px;
-    height: 42px;
+  .date-control .today {
+    font-size: 12px;
+    padding-inline: 12px;
   }
-  .log li {
-    gap: 9px;
-  }
-  .log li strong span {
-    display: block;
-    font-size: 11px;
+  .hero:before {
+    background-position: right center;
   }
 }
-@media (max-width: 600px) {
-  .hero {
-    min-height: 224px;
-  }
-  .hero::before {
-    background-size: auto 78%;
-    background-position: right top;
-  }
-  .hero::after {
-    background:
-      linear-gradient(0deg, #103f3b 0%, #103f3b 24%, #103f3b47 47%, transparent 67%),
-      linear-gradient(90deg, #103f3b 0%, #103f3bd9 28%, transparent 68%);
-  }
+@media (max-width: 535px) {
   .hero-copy {
-    padding: 21px 20px;
+    padding: 20px;
+    width: 100%;
+  }
+  .hero {
+    min-height: 196px;
+  }
+  .hero:before {
+    background-position: 80% center;
+  }
+  .hero:after {
+    background:
+      linear-gradient(90deg, #441738f5, #4417388f 46%, transparent 77%),
+      linear-gradient(0deg, #39112ff5, transparent 50%);
+  }
+  .average {
+    font-size: 56px;
+    margin: 5px 0 22px;
+  }
+  .average span {
+    font-size: 13px;
   }
   .metric-title {
     font-size: 13px;
   }
-  .average {
-    font-size: 54px;
-    margin: 6px 0 29px;
-  }
-  .average span {
-    font-size: 13px;
-    display: block;
-    margin-top: 4px;
-  }
-  .fresh {
-    font-size: 30px;
-    max-width: 165px;
-    margin: 8px 0 28px;
-  }
   .hero-stats {
-    justify-content: space-between;
     gap: 0;
+    justify-content: space-between;
+    max-width: 314px;
   }
   .hero-stats dt {
     font-size: 12px;
+    gap: 3px;
+  }
+  .hero-stats dt svg {
+    width: 13px;
   }
   .hero-stats dd {
     font-size: 19px;
   }
+  .hero-stats dd span {
+    font-size: 11px;
+  }
   .hero-stats div + div {
-    padding-left: 6vw;
-  }
-  .log li {
-    gap: 8px;
-    min-height: 60px;
-  }
-  .slot-icon {
-    width: 34px;
-    height: 34px;
+    border: 0;
+    padding-left: 0;
   }
   .slot-name {
     font-size: 13px;
   }
+  .slot-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 13px;
+  }
   .log li strong {
     font-size: 17px;
   }
+  .row-actions {
+    gap: 0;
+  }
+  .log li strong span {
+    display: block;
+    line-height: 1.1;
+    font-size: 11px;
+  }
+  .log li {
+    gap: 6px;
+  }
+  .fresh {
+    font-size: 26px;
+  }
 }
-@media (max-width: 390px) {
+@media (max-width: 405px) {
   .calendar {
     font-size: 12px;
-    gap: 5px;
+    white-space: nowrap;
   }
   .calendar svg {
     display: none;
   }
+  .date-switch .icon-button {
+    width: 30px;
+  }
+  .hero-copy {
+    padding: 17px;
+  }
   .row-actions .icon-button {
-    width: 31px;
+    width: 32px;
+  }
+  .slot-name {
+    font-size: 12px;
   }
   .log li {
     gap: 5px;
   }
-  .hero-stats div + div {
-    padding-left: 4vw;
+  .slot-icon {
+    width: 31px;
+    height: 31px;
   }
-  .hero::before {
-    background-position: calc(100% + 36px) top;
+  .log li strong {
+    font-size: 16px;
+  }
+  .slot-icon svg {
+    width: 17px;
+  }
+  .log .progress {
+    font-size: 11px;
+  }
+  .log li {
+    min-height: 58px;
+  }
+}
+@media (max-width: 350px) {
+  .date-control .today {
+    padding-inline: 8px;
+  }
+  .calendar {
+    font-size: 11px;
+  }
+  .hero:before {
+    background-position: 79% center;
+  }
+  .hero-stats dd {
+    font-size: 17px;
+  }
+  .log .slot-icon {
+    width: 27px;
+    height: 29px;
+  }
+  .row-actions .icon-button {
+    width: 29px;
   }
   .slot-name {
-    font-size: 12px;
+    font-size: 11.5px;
+  }
+  .hero-stats dt svg {
+    display: none;
   }
 }

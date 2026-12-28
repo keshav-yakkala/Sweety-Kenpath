@@ -10,8 +10,8 @@ export function Week({ report, choose }: Props) {
   const days = Array.from({ length: 7 }, (_, i) => shiftDay(end, i - 6)).filter(isDate)
   const slotsByDate = days.map((date) => report.trend.filter((row) => row.date === date).length)
   return (
-    <section className="week panel" aria-label="Seven days ending on the selected date">
-      <div className="week-title">
+    <section className="week" aria-label="Seven days ending on the selected date">
+      <div className="sr-only">
         <h2>Recent days</h2>
         <span className="muted">
           {slotsByDate.reduce((a, b) => a + b, 0)} of {4 * days.length} slots logged

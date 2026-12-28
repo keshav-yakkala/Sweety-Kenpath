@@ -1,118 +1,103 @@
-.week.panel {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 13px 17px 13px 26px;
-}
-.week-title {
-  white-space: nowrap;
-}
-.week-title h2 {
-  font-size: 22px;
-  margin-bottom: 3px;
+.week {
+  border: 1px solid var(--line);
+  border-top: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+  padding: 11px 14px;
 }
 .week-days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  flex: 1;
   gap: 6px;
 }
 .week-days button {
   display: grid;
   grid-template-columns: auto auto;
-  justify-content: center;
-  align-items: baseline;
-  padding: 9px 4px 11px;
-  gap: 4px 6px;
-  border-radius: 13px;
-  font-size: 13px;
+  grid-template-rows: 25px 8px;
+  align-content: center;
+  gap: 2px 6px;
+  min-height: 62px;
+  border-radius: 14px;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+.week-days button > span:first-child {
+  font-size: 12px;
+  align-self: center;
   color: var(--muted);
 }
-.week-days button:hover {
-  background: var(--tint);
-}
 .week-days strong {
-  color: var(--ink);
   font-size: 16px;
-  letter-spacing: -0.02em;
 }
-.week-days .marks {
+.marks {
   grid-column: 1/-1;
   display: flex;
+  align-items: center;
   justify-content: center;
   gap: 3px;
 }
 .marks i {
-  display: block;
-  width: 9px;
-  height: 4px;
-  border-radius: 5px;
+  width: 5px;
+  height: 5px;
   background: var(--line);
+  border-radius: 50%;
 }
 .marks i.filled {
   background: var(--accent);
 }
+.week-days button:hover {
+  background: var(--muted-panel);
+}
 .week-days button[aria-current] {
-  background: var(--deep);
+  background: var(--accent);
   color: var(--on-accent);
 }
-.week-days button[aria-current] strong {
+.week-days button[aria-current] > span:first-child {
   color: inherit;
 }
-.week-days button[aria-current] .marks i {
-  background: currentColor;
-  opacity: 0.24;
+.week-days [aria-current] i {
+  background: color-mix(in srgb, var(--on-accent) 32%, transparent);
 }
-.week-days button[aria-current] .marks i.filled {
-  opacity: 1;
+.week-days [aria-current] i.filled {
+  background: var(--on-accent);
 }
-@media (max-width: 940px) {
-  .week.panel {
-    gap: 10px;
-    display: block;
-    padding: 14px;
-  }
-  .week-title {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    margin-bottom: 10px;
-    white-space: normal;
-    flex-wrap: wrap;
-  }
-  .week-title h2 {
-    margin: 0;
-  }
-  .week-title .muted {
-    font-size: 12px;
-  }
-}
-@media (max-width: 600px) {
-  .week.panel {
-    padding: 14px 10px;
-  }
-  .week-title {
-    padding-inline: 5px;
-  }
-  .week-title h2 {
-    font-size: 20px;
+@media (max-width: 1130px) {
+  .week {
+    padding: 9px;
   }
   .week-days {
-    gap: 2px;
+    gap: 3px;
   }
   .week-days button {
     grid-template-columns: auto;
+    grid-template-rows: 15px 23px 7px;
     gap: 2px;
-    padding: 8px 1px 10px;
+    min-height: 65px;
+  }
+  .week-days strong {
+    font-size: 15px;
+  }
+  .week-days button > span:first-child {
     font-size: 11px;
   }
   .marks i {
-    width: 5px;
+    width: 4px;
     height: 4px;
   }
-  .week-days .marks {
+}
+@media (max-width: 405px) {
+  .week {
+    padding: 7px 5px;
+  }
+  .week-days {
+    gap: 0;
+  }
+  .week-days button {
+    border-radius: 11px;
+  }
+  .week-days button > span:first-child {
+    font-size: 10px;
+  }
+  .marks {
     gap: 2px;
-    margin-top: 4px;
   }
 }
