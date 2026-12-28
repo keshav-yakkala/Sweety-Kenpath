@@ -43,7 +43,10 @@ function App() {
   useEffect(() => {
     if (!session?.user) return
     const controller = new AbortController()
-    const timer = setInterval(async () => {
+    let pending = false
+    async function revalidate() {
+      if (pending || controller.signal.aborted || document.hidden) return
+      pending = true
       try {
         const next = await api<Session>('/auth/me', 'GET', undefined, controller.signal)
         if (!controller.signal.aborted) {
@@ -51,11 +54,18 @@ function App() {
           if (!next.user) setExpired(true)
         }
       } catch {
-        /* A failed refresh leaves the last successful selection intact. */
+        /* Network failures do not invalidate the current session. */
+      } finally {
+        pending = false
       }
-    }, 60000)
+    }
+    const timer = setInterval(revalidate, 60000)
+    document.addEventListener('visibilitychange', revalidate)
+    window.addEventListener('pageshow', revalidate)
     return () => {
       clearInterval(timer)
+      document.removeEventListener('visibilitychange', revalidate)
+      window.removeEventListener('pageshow', revalidate)
       controller.abort()
     }
   }, [session?.user?.id])

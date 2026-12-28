@@ -98,7 +98,22 @@ type Props = { user: User; today: string; logout: () => void }
 
 function CareWorkspace(props: Props) {
   const [selected, select] = useState('')
-  const { data, error, retry } = useResource<Roster>('/doctor/patients', 0)
+  const [revision, refresh] = useState(0)
+  // Refresh the roster as well as the active report so revocations clear both views.
+  useEffect(() => {
+    function update() {
+      if (!document.hidden) refresh((n) => n + 1)
+    }
+    const timer = window.setInterval(update, 60000)
+    window.addEventListener('focus', update)
+    document.addEventListener('visibilitychange', update)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('focus', update)
+      document.removeEventListener('visibilitychange', update)
+    }
+  }, [])
+  const { data, error, retry } = useResource<Roster>('/doctor/patients', 0, revision)
   const current = data?.patients.find((person) => person.id === selected) ?? data?.patients[0]
   if (!current || !data)
     return (
@@ -133,6 +148,7 @@ function CareWorkspace(props: Props) {
   return (
     <Workspace
       key={current.id}
+      revision={revision}
       {...props}
       care={{ patients: data.patients, selected: current, choose: select }}
     />
@@ -148,24 +164,19 @@ function Workspace({
   today,
   logout,
   care,
-}: Props & { care?: Parameters<typeof PatientPicker>[0] }) {
+  revision = 0,
+}: Props & { revision?: number; care?: Parameters<typeof PatientPicker>[0] }) {
   const [view, navigate] = useState<View>('Overview')
   const [date, setDate] = useState(today)
   const [editor, setEditor] = useState<Editor>()
   const [version, refresh] = useState(0)
   const [toast, setToast] = useState('')
   const base = care ? '/doctor/patients/' + care.selected.id : ''
-  const { data, error, retry } = useResource<Reports>(base + '/reports?date=' + date, version)
-  useEffect(() => {
-    if (!care) return
-    const update = () => refresh((n) => n + 1)
-    const timer = setInterval(update, 60000)
-    window.addEventListener('focus', update)
-    return () => {
-      clearInterval(timer)
-      window.removeEventListener('focus', update)
-    }
-  }, [care])
+  const { data, error, retry } = useResource<Reports>(
+    view === 'History' ? null : base + '/reports?date=' + date,
+    version,
+    revision,
+  )
   useEffect(() => {
     if (!toast) return
     const timer = window.setTimeout(() => setToast(''), 2700)
