@@ -13,8 +13,11 @@ export async function isolatedDatabase() {
   const db = database(url, schema)
   async function close() {
     await db.end()
-    await admin.query('DROP SCHEMA IF EXISTS ' + schema + ' CASCADE')
-    await admin.end()
+    try {
+      await admin.query('DROP SCHEMA IF EXISTS ' + schema + ' CASCADE')
+    } finally {
+      await admin.end()
+    }
   }
   try {
     await admin.query('CREATE SCHEMA ' + schema)

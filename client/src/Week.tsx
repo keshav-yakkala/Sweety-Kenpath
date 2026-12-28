@@ -19,7 +19,8 @@ export function Week({ report, choose }: Props) {
       </div>
       <div className="week-days">
         {days.map((date, i) => {
-          const label = formatDate(date) + ' · ' + slotsByDate[i] + ' of 4 readings'
+          const weekday = formatDate(date, { weekday: 'short' })
+          const label = weekday + ' ' + formatDate(date) + ' · ' + slotsByDate[i] + ' of 4 readings'
           return (
             <button
               key={date}
@@ -28,8 +29,7 @@ export function Week({ report, choose }: Props) {
               aria-current={date === end ? 'date' : undefined}
               onClick={() => choose(date)}
             >
-              <span>{formatDate(date, { weekday: 'short' })}</span>
-              <strong>{Number(date.slice(-2))}</strong>
+              <span>{weekday}</span> <strong>{Number(date.slice(-2))}</strong>
               <span className="marks" aria-hidden>
                 {[1, 2, 3, 4].map((n) => (
                   <i key={n} className={n <= (slotsByDate[i] ?? 0) ? 'filled' : ''} />
