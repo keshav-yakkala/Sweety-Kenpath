@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 430" fill="none">
+  <title>Sunrise over a valley of cypress trees</title>
+  <defs>
+    <linearGradient id="sky" x1="0" x2=".24" y2="1">
+      <stop stop-color="#925283"/><stop offset=".32" stop-color="#e6868b"/>
+      <stop offset=".64" stop-color="#ffb480"/><stop offset=".95" stop-color="#ffddb4"/>
+    </linearGradient>
+    <linearGradient id="land"><stop stop-color="#532249"/><stop offset="1" stop-color="#d96177"/></linearGradient>
+    <linearGradient id="rose" x1=".55" x2="1" y2=".4"><stop stop-color="#e35967"/><stop offset="1" stop-color="#813965"/></linearGradient>
+    <radialGradient id="light"><stop stop-color="#fff2c7" stop-opacity=".81"/><stop offset="1" stop-color="#ffbf7c" stop-opacity="0"/></radialGradient>
+    <linearGradient id="river" x2="0" y2="1"><stop stop-color="#ffe5ab"/><stop offset="1" stop-color="#fa8f86"/></linearGradient>
+    <g id="tree" fill="currentColor">
+      <path d="M-1 0v-10c-9-2-10-12-8-25l-1-5 3-15-1-3 4-22L0-94l4 18 2 15 2 9-1 2 3 20-1 5c1 8-1 14-7 15V0z"/>
+    </g>
+    <g id="bird"><path d="M0 1Q9-3 15 4Q19-5 32-4Q20-2 16 8Z" fill="#62294d"/></g>
+    <g id="house"><path fill="#fdd2a6" d="M0 0h25v-16L14-26 0-15Z"/><path fill="#ce6d6e" d="M25 0h27v-16H25Z"/><path fill="#722849" d="m13-27 29 1 12 11H24L13-24 0-14h-4ZM10 0v-11h5V0m16-7v-5h3v5m7 0v-5h3v5"/></g>
+    <pattern id="rows" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(64)"><path d="M1 0V12" stroke="#ffc0a0" opacity=".24" stroke-width="2"/></pattern>
+    <pattern id="grain" width="150" height="150" patternUnits="userSpaceOnUse">
+      <filter id="texture"><feTurbulence type="fractalNoise" baseFrequency=".54" numOctaves="3" stitchTiles="stitch"/></filter>
+      <path d="M0 0H150V150H0Z" filter="url(#texture)" opacity=".1"/>
+    </pattern>
+  </defs>
+  <rect width="940" height="430" fill="url(#sky)"/>
+  <ellipse cx="595" cy="153" rx="364" ry="300" fill="url(#light)"/>
+  <circle cx="600" cy="139" r="76" fill="#fff0be"/>
+  <path d="M341 111Q428 95 459 101L546 117Q464 108 405 113ZM655 91L775 69L867 76ZM600 139Q723 123 816 133Q683 132 656 139ZM260 50l208 11-145-1Z" fill="#fff7cc" opacity=".43"/>
+  <use href="#bird" transform="translate(458 73) rotate(-10)"/><use href="#bird" transform="translate(424 97) scale(.66)"/><use href="#bird" transform="translate(486 97) scale(.49)"/>
+  <path d="M0 110Q179 48 392 148T680 174Q786 105 940 111V416H0Z" fill="#df7e85"/>
+  <path d="M0 171L245 134Q309 110 454 186Q524 224 624 200Q870 105 940 133V430H0Z" fill="#bf637a"/>
+  <path d="M0 154Q288 135 379 179Q479 234 600 214T940 187V430H0Z" fill="#a34967"/>
+  <path d="M940 123Q825 156 726 215T347 270V430H940Z" fill="url(#rose)"/>
+  <path d="M533 230Q758 201 940 223V430H431Z" fill="#f6927e"/>
+  <path d="M0 82Q253 100 383 185Q455 224 614 233Q750 246 802 299L940 365V430H0Z" fill="url(#land)"/>
+  <path d="M577 227Q767 200 940 227L940 290Q827 231 577 227Z" fill="#ffd599" opacity=".7"/>
+  <g color="#7b3055"><use href="#tree" transform="translate(762 219) scale(.46)"/><use href="#tree" transform="translate(773 218) scale(.32)"/><use href="#house" transform="translate(709 222) scale(.87)"/><use href="#house" transform="translate(690 224) scale(.54)"/><use href="#tree" transform="translate(678 225) scale(.3)"/></g>
+  <path d="M590 235C788 245 784 269 572 286S495 332 759 354L906 430H724Q629 389 420 351C319 329 360 286 551 277S800 252 590 235Z" fill="url(#river)"/>
+  <path d="M940 255Q777 261 684 304T485 376L940 430Z" fill="#ae4265"/>
+  <path d="M940 255Q777 261 684 304T485 376L940 430Z" fill="url(#rows)"/>
+  <path d="M0 125Q212 182 293 238Q358 266 496 267Q264 304 553 359L679 430H0Z" fill="#66254e"/>
+  <path d="M0 153Q216 255 395 276Q337 290 299 311Q265 283 0 226Z" fill="url(#rows)"/>
+  <g color="#552145"><use href="#tree" transform="translate(352 307) scale(1.12)"/><use href="#tree" transform="translate(380 311) scale(.87)"/><use href="#tree" transform="translate(320 309) scale(.64)"/></g>
+  <path d="M0 263Q205 248 455 345T940 368V430H0Z" fill="#491b40"/>
+  <path d="M940 267Q828 273 704 335Q602 387 321 430H940Z" fill="#72254d"/>
+  <path d="M950 303Q737 308 493 430H554Q720 346 950 303Z" fill="#f97e73"/>
+  <path d="M940 338Q724 344 592 429H940Z" fill="#41173b"/>
+  <g color="#401738">
+    <use href="#tree" transform="translate(873 367) scale(2.7)"/><use href="#tree" transform="translate(823 358) scale(1.78)"/><use href="#tree" transform="translate(782 369) scale(1.12)"/><use href="#tree" transform="translate(918 386) scale(1.99)"/>
+    <use href="#tree" transform="translate(728 386) scale(.83)"/><use href="#tree" transform="translate(702 395) scale(.63)"/>
+  </g>
+  <rect width="940" height="430" fill="url(#grain)"/>
+</svg>
