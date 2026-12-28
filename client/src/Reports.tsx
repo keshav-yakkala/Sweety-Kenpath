@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { isDate } from '../../shared/calendar.js'
 import { CalendarDays, ArrowUpRight, ChevronRight } from 'lucide-react'
 import type { Reports, Summary } from '../../shared/model.js'
-import { comparison, signed, dayOfMonth } from './insights.js'
+import { comparison, signed, dayOfMonth, coverage } from './insights.js'
 import { SlotIcon, formatPeriod, formatDate } from './ui.js'
 import { Export } from './Export.js'
 import { Trend } from './Trend.js'
@@ -70,13 +70,9 @@ export function MonthCards({
             )}
             {s.count > 0 && (
               <div className="coverage" aria-hidden="true">
-                {Array.from({ length: dayOfMonth(s.to) }, (_, i) => {
-                  const total = report.trend.filter(
-                    (r) =>
-                      r.date.slice(0, 7) === s.from.slice(0, 7) && dayOfMonth(r.date) === i + 1,
-                  ).length
-                  return <i key={i} className={'level-' + total} />
-                })}
+                {coverage(s, report.trend).map((total, i) => (
+                  <i key={i} className={'level-' + total} />
+                ))}
               </div>
             )}
           </article>
@@ -168,7 +164,7 @@ export function Calendar({ report, choose }: Props) {
     { length: dayOfMonth(period.to) },
     (_, i) => period.from.slice(0, 8) + String(i + 1).padStart(2, '0'),
   )
-  const counts = days.map((date) => report.trend.filter((r) => r.date === date).length)
+  const counts = coverage(period, report.trend)
   return (
     <section className="panel month-calendar" aria-label="Reading calendar">
       <div className="panel-head">

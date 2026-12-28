@@ -9,15 +9,21 @@ function describe(rows: ReadingInput[]) {
   return { count, average, days: new Set(rows.map((row) => row.date)).size }
 }
 
+// Bucket by day once. Both month strips and the calendar use the same slot counts.
+function days(range: Summary, rows: ReadingInput[]) {
+  const groups = Array.from({ length: dayOfMonth(range.to) }, () => [] as ReadingInput[])
+  for (const row of rows)
+    if (row.date >= range.from && row.date <= range.to) groups[dayOfMonth(row.date) - 1]!.push(row)
+  return groups
+}
+export function coverage(range: Summary, rows: ReadingInput[]) {
+  return days(range, rows).map((entries) => entries.length)
+}
 export function series(range: Summary, rows: ReadingInput[], slot: string) {
-  const selected = rows.filter(
-    (row) => row.date >= range.from && row.date <= range.to && (!slot || row.slot === slot),
-  )
-  return Array.from({ length: dayOfMonth(range.to) }, (_, i) => {
-    const date = range.from.slice(0, 8) + String(i + 1).padStart(2, '0')
-    const readings = selected.filter((row) => row.date === date)
-    return { date, value: describe(readings).average }
-  })
+  return days(range, rows).map((entries, i) => ({
+    date: range.from.slice(0, 8) + String(i + 1).padStart(2, '0'),
+    value: describe(slot ? entries.filter((row) => row.slot === slot) : entries).average,
+  }))
 }
 
 // A second, equal-length comparison is kept separate from the required full calendar reports.
