@@ -337,3 +337,90 @@ test('the seven-day strip navigates across month and year boundaries', async ({ 
     'date',
   )
 })
+
+test('keyboard exploration opens a plotted day and the calendar moves by full weeks', async ({
+  page,
+}) => {
+  await register(page, 'chart-dates@example.org')
+  await addExamples(page)
+  await page.getByLabel('Report date').fill('2024-03-31')
+  const range = page.getByRole('slider')
+  await expect(range).toHaveAttribute('max', '31')
+  await range.focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(page.getByRole('button', { name: /Open daily log for 30 Mar 2024/ })).toContainText(
+    '140.0 mg/dl',
+  )
+  await page.keyboard.press('Enter')
+  await expect(page.getByLabel('Report date')).toHaveValue('2024-03-30')
+  await expect(page.getByLabel('Daily summary')).toContainText('140.0')
+  await button(page, 'Reports').click()
+  await expect(page.getByRole('heading', { name: 'Your reports' })).toBeFocused()
+  await button(page, 'Feb 2024').click()
+  const calendar = page.getByRole('region', { name: 'Reading calendar' })
+  await calendar.getByRole('button', { name: /29 Feb 2024,/ }).focus()
+  await page.keyboard.press('ArrowUp')
+  await expect(calendar.getByRole('button', { name: /22 Feb 2024,/ })).toBeFocused()
+  await page.keyboard.press('Home')
+  await page.keyboard.press('Enter')
+  await expect(page.getByLabel('Report date')).toHaveValue('2024-02-01')
+  await expect(page.getByLabel('Daily summary')).toContainText('105.0')
+})
+
+test('a filtered list survives an edit, a move conflict and a deletion on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await register(page, 'edit-history@example.org')
+  await addExamples(page)
+  await button(page, 'History').click()
+  await page.getByRole('searchbox').fill('2024-03-29')
+  await expect(page.getByText('Apply changes to update results and exports.')).toBeVisible()
+  await button(page, 'Apply filters').click()
+  await expect(page.getByRole('heading', { name: '1 reading' })).toBeVisible()
+  await button(page, 'Edit Morning (fasting)').click()
+  const date = page.getByLabel('Date', { exact: true })
+  const value = page.getByLabel('Glucose value', { exact: true })
+  await date.fill('2024-02-29')
+  await expect(page.getByText(/1 of 4 already logged/)).toBeVisible()
+  await button(page, 'Save changes').click()
+  await expect(page.getByRole('alert')).toHaveText(messages.duplicate(slots[0]))
+  await date.fill('2024-03-29')
+  await value.fill('140')
+  await button(page, 'Save changes').click()
+  await expect(page.getByRole('button', { name: /29 Mar 2024/ })).toContainText('140')
+  await expect(page.getByRole('searchbox')).toHaveValue('2024-03-29')
+  await button(page, 'Delete Morning (fasting)').click()
+  await expect(button(page, 'Cancel')).toBeFocused()
+  await button(page, 'Delete reading').click()
+  await expect(button(page, 'Clear filters')).toBeVisible()
+  await expect(button(page, 'Export CSV')).toBeDisabled()
+  await button(page, 'Reset').click()
+  await expect(page.getByRole('heading', { name: '4 readings' })).toBeVisible()
+  for (const width of [320, 375, 390, 768, 820, 1100, 1440]) {
+    await page.setViewportSize({ width, height: 840 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    )
+  }
+})
+
+test('the journal recovers focus after a cancelled edit and clears when access expires', async ({
+  page,
+}) => {
+  await register(page, 'stale-tab@example.org')
+  const add = button(page, 'Add After dinner')
+  await add.focus()
+  await add.press('Enter')
+  await button(page, 'Save reading').click()
+  await expect(page.getByLabel('Glucose value', { exact: true })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(add).toBeFocused()
+  expect((await page.request.post('/auth/logout', { headers: { 'X-Sweety': '1' } })).status()).toBe(
+    204,
+  )
+  await button(page, 'Previous day').click()
+  await expect(button(page, 'Sign in')).toBeVisible()
+  await expect(page.getByRole('alert')).toContainText('Your session expired.')
+  await expect(page.getByLabel('Daily summary')).toHaveCount(0)
+})
