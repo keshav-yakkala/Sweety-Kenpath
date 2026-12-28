@@ -1,0 +1,118 @@
+.week.panel {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 13px 17px 13px 26px;
+}
+.week-title {
+  white-space: nowrap;
+}
+.week-title h2 {
+  font-size: 22px;
+  margin-bottom: 3px;
+}
+.week-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  flex: 1;
+  gap: 6px;
+}
+.week-days button {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-items: baseline;
+  padding: 9px 4px 11px;
+  gap: 4px 6px;
+  border-radius: 13px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.week-days button:hover {
+  background: var(--tint);
+}
+.week-days strong {
+  color: var(--ink);
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+.week-days .marks {
+  grid-column: 1/-1;
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+}
+.marks i {
+  display: block;
+  width: 9px;
+  height: 4px;
+  border-radius: 5px;
+  background: var(--line);
+}
+.marks i.filled {
+  background: var(--accent);
+}
+.week-days button[aria-current] {
+  background: var(--deep);
+  color: var(--on-accent);
+}
+.week-days button[aria-current] strong {
+  color: inherit;
+}
+.week-days button[aria-current] .marks i {
+  background: currentColor;
+  opacity: 0.24;
+}
+.week-days button[aria-current] .marks i.filled {
+  opacity: 1;
+}
+@media (max-width: 940px) {
+  .week.panel {
+    gap: 10px;
+    display: block;
+    padding: 14px;
+  }
+  .week-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 10px;
+    white-space: normal;
+    flex-wrap: wrap;
+  }
+  .week-title h2 {
+    margin: 0;
+  }
+  .week-title .muted {
+    font-size: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .week.panel {
+    padding: 14px 10px;
+  }
+  .week-title {
+    padding-inline: 5px;
+  }
+  .week-title h2 {
+    font-size: 20px;
+  }
+  .week-days {
+    gap: 2px;
+  }
+  .week-days button {
+    grid-template-columns: auto;
+    gap: 2px;
+    padding: 8px 1px 10px;
+    font-size: 11px;
+  }
+  .marks i {
+    width: 5px;
+    height: 4px;
+  }
+  .week-days .marks {
+    gap: 2px;
+    margin-top: 4px;
+  }
+}

@@ -7,8 +7,16 @@ import { SlotIcon, formatPeriod, formatDate } from './ui.js'
 import { Export } from './Export.js'
 import { Trend } from './Trend.js'
 
-type Props = { report: Reports; choose: (day: string) => void }
-export function MonthCards({ report, explore }: { report: Reports; explore?: () => void }) {
+type Props = { report: Reports; choose: (day: string) => void; readOnly?: boolean }
+export function MonthCards({
+  report,
+  explore,
+  readOnly,
+}: {
+  report: Reports
+  explore?: () => void
+  readOnly?: boolean
+}) {
   return (
     <section className="summaries" aria-label="Monthly reports">
       <div className="panel-head">
@@ -32,7 +40,7 @@ export function MonthCards({ report, explore }: { report: Reports; explore?: () 
                 <h3>{label}</h3>
                 <p className="muted">{formatPeriod(s)}</p>
               </div>
-              {explore ? (
+              {explore || readOnly ? (
                 <CalendarDays className="soft-icon" size={21} />
               ) : (
                 <Export
@@ -197,10 +205,10 @@ export function Calendar({ report, choose }: Props) {
   )
 }
 
-export function ReportsView({ report, choose }: Props) {
+export function ReportsView({ report, choose, readOnly }: Props) {
   return (
     <>
-      <MonthCards report={report} />
+      <MonthCards report={report} readOnly={readOnly} />
       <div className="insight-grid">
         <Compare report={report} />
         <Calendar key={report.daily.from} report={report} choose={choose} />

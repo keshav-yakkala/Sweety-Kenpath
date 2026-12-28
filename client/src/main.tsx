@@ -82,7 +82,7 @@ function App() {
   if (!session) return <Loading />
   return session.user ? (
     <Dashboard
-      key={session.user.id}
+      key={session.user.id + session.user.role}
       user={session.user}
       today={session.today}
       logout={() => change({ ...session, user: null })}

@@ -1,3 +1,4 @@
+import { Week } from './Week.js'
 import { MonthCards } from './Reports.js'
 import { Trend } from './Trend.js'
 import {
@@ -155,7 +156,7 @@ export function RowActions({ reading, open }: { reading: Reading; open: (e: Edit
   )
 }
 
-type ReportProps = { report: Reports; open: (e: Editor) => void }
+type ReportProps = { report: Reports; open?: (e: Editor) => void }
 
 function DailyLog({ report: { daily }, open }: ReportProps) {
   return (
@@ -164,7 +165,13 @@ function DailyLog({ report: { daily }, open }: ReportProps) {
         <h2 id="log-heading">Daily log</h2>
         <Progress count={daily.count} />
       </div>
-      {!daily.count && <p className="empty-hint">Choose a time slot to log your first reading.</p>}
+      {!daily.count && (
+        <p className="empty-hint">
+          {open
+            ? 'Choose a time slot to log your first reading.'
+            : 'No entries on this date. Select a different day.'}
+        </p>
+      )}
       <ul>
         {slots.map((slot) => {
           const reading = daily.readings.find((r) => r.slot === slot)
@@ -177,9 +184,9 @@ function DailyLog({ report: { daily }, open }: ReportProps) {
                   <strong>
                     {reading.value} <span>mg/dl</span>
                   </strong>
-                  <RowActions reading={reading} open={open} />
+                  {open && <RowActions reading={reading} open={open} />}
                 </>
-              ) : (
+              ) : open ? (
                 <button
                   className="link add-slot"
                   aria-label={'Add ' + slot}
@@ -188,6 +195,8 @@ function DailyLog({ report: { daily }, open }: ReportProps) {
                   <Plus size={16} />
                   Add
                 </button>
+              ) : (
+                <span className="not-logged">No entry</span>
               )}
             </li>
           )
@@ -197,7 +206,12 @@ function DailyLog({ report: { daily }, open }: ReportProps) {
   )
 }
 
-export function Overview({ report, open, explore }: ReportProps & { explore: () => void }) {
+export function Overview({
+  report,
+  open,
+  explore,
+  choose,
+}: ReportProps & { explore: () => void; choose: (date: string) => void }) {
   return (
     <>
       <Stats daily={report.daily} />
@@ -205,6 +219,7 @@ export function Overview({ report, open, explore }: ReportProps & { explore: () 
         <DailyLog report={report} open={open} />
         <Trend report={report} />
       </div>
+      <Week report={report} choose={choose} />
       <MonthCards report={report} explore={explore} />
     </>
   )

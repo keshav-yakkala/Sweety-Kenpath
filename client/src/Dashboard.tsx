@@ -1,3 +1,5 @@
+import { PatientPicker, type Roster } from './Doctor.js'
+import { UsersRound } from 'lucide-react'
 import { Theme } from './Theme.js'
 import { ReportsView } from './Reports.js'
 import { useEffect, useRef, useState } from 'react'
@@ -92,21 +94,78 @@ const nav = [
   ['History', Clock],
 ] as const
 
-export function Dashboard({
+type Props = { user: User; today: string; logout: () => void }
+
+function CareWorkspace(props: Props) {
+  const [selected, select] = useState('')
+  const { data, error, retry } = useResource<Roster>('/doctor/patients', 0)
+  const current = data?.patients.find((person) => person.id === selected) ?? data?.patients[0]
+  if (!current || !data)
+    return (
+      <>
+        <header className="sidebar">
+          <Brand />
+          <div className="side-landscape" />
+          <Theme />
+          <Account user={props.user} logout={props.logout} />
+        </header>
+        <main className="dashboard">
+          <div className="workspace">
+            <h1>Doctor workspace</h1>
+            {error ? (
+              <ErrorState error={error} retry={retry} />
+            ) : !data ? (
+              <Loading />
+            ) : (
+              <div className="panel state">
+                <UsersRound size={36} />
+                <h2>No assigned patients yet</h2>
+                <p>Patient reports will appear here when your account receives an assignment.</p>
+                <button className="button secondary" onClick={retry}>
+                  Refresh patients
+                </button>
+              </div>
+            )}
+          </div>
+        </main>
+      </>
+    )
+  return (
+    <Workspace
+      key={current.id}
+      {...props}
+      care={{ patients: data.patients, selected: current, choose: select }}
+    />
+  )
+}
+
+export function Dashboard(props: Props) {
+  return props.user.role === 'doctor' ? <CareWorkspace {...props} /> : <Workspace {...props} />
+}
+
+function Workspace({
   user,
   today,
   logout,
-}: {
-  user: User
-  today: string
-  logout: () => void
-}) {
+  care,
+}: Props & { care?: Parameters<typeof PatientPicker>[0] }) {
   const [view, navigate] = useState<View>('Overview')
   const [date, setDate] = useState(today)
   const [editor, setEditor] = useState<Editor>()
   const [version, refresh] = useState(0)
   const [toast, setToast] = useState('')
-  const { data, error, retry } = useResource<Reports>('/reports?date=' + date, version)
+  const base = care ? '/doctor/patients/' + care.selected.id : ''
+  const { data, error, retry } = useResource<Reports>(base + '/reports?date=' + date, version)
+  useEffect(() => {
+    if (!care) return
+    const update = () => refresh((n) => n + 1)
+    const timer = setInterval(update, 60000)
+    window.addEventListener('focus', update)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('focus', update)
+    }
+  }, [care])
   useEffect(() => {
     if (!toast) return
     const timer = window.setTimeout(() => setToast(''), 2700)
@@ -137,17 +196,20 @@ export function Dashboard({
       </a>
       <header className="sidebar">
         <Brand />
+        <p className="workspace-type">{care ? 'Doctor workspace' : 'Personal journal'}</p>
         <nav aria-label="Main">
-          {nav.map(([name, Icon]) => (
-            <button
-              key={name}
-              aria-current={view === name ? 'page' : undefined}
-              onClick={() => go(name)}
-            >
-              <Icon size={19} />
-              {name}
-            </button>
-          ))}
+          {nav
+            .filter(([name]) => !care || name !== 'History')
+            .map(([name, Icon]) => (
+              <button
+                key={name}
+                aria-current={view === name ? 'page' : undefined}
+                onClick={() => go(name)}
+              >
+                <Icon size={19} />
+                {name}
+              </button>
+            ))}
         </nav>
         <div className="side-landscape" aria-hidden="true" />
         <Theme />
@@ -155,10 +217,13 @@ export function Dashboard({
       </header>
       <main id="main" className="dashboard">
         <div className="workspace">
+          {care && <PatientPicker {...care} />}
           <div className="page-title">
             <h1>
               {view === 'Overview' ? (
-                date === today ? (
+                care ? (
+                  'Patient overview'
+                ) : date === today ? (
                   <>
                     Hello, <em>{first}</em>
                   </>
@@ -167,18 +232,22 @@ export function Dashboard({
                 )
               ) : view === 'History' ? (
                 'Reading history'
+              ) : care ? (
+                'Patient reports'
               ) : (
                 'Your reports'
               )}
             </h1>
             {view !== 'History' && <DayPicker date={date} today={today} choose={setDate} />}
-            <button
-              className="button primary new"
-              onClick={() => setEditor({ action: 'add', date, slot: nextSlot })}
-            >
-              <Plus size={19} />
-              Add reading
-            </button>
+            {!care && (
+              <button
+                className="button primary new"
+                onClick={() => setEditor({ action: 'add', date, slot: nextSlot })}
+              >
+                <Plus size={19} />
+                Add reading
+              </button>
+            )}
           </div>
           {view === 'History' ? (
             <History choose={choose} today={today} />
@@ -187,13 +256,18 @@ export function Dashboard({
           ) : !data ? (
             <Loading />
           ) : view === 'Reports' ? (
-            <ReportsView report={data} choose={choose} />
+            <ReportsView report={data} choose={choose} readOnly={!!care} />
           ) : (
-            <Overview report={data} open={setEditor} explore={() => go('Reports')} />
+            <Overview
+              report={data}
+              choose={choose}
+              open={care ? undefined : setEditor}
+              explore={() => go('Reports')}
+            />
           )}
         </div>
       </main>
-      {editor && (
+      {!care && editor && (
         <ReadingDialog
           editor={editor}
           today={today}
