@@ -53,6 +53,15 @@ export function createApp(
   app.use(['/readings', '/reports'], requireRole('patient'))
   app.use('/readings', readingsRouter(db, cache))
   app.use('/reports', reportsRouter(db, cache))
+  // Fingerprinted Vite files are public and content-addressed. All data routes stay no-store.
+  app.use(
+    '/assets',
+    express.static('dist/client/assets', {
+      setHeaders(res) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+      },
+    }),
+  )
   app.use(express.static('dist/client'))
   app.use((_req, res) => {
     res.status(404).json({ error: 'Page not found.' })
