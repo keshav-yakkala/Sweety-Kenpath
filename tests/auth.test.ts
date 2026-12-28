@@ -21,6 +21,7 @@ it('hashes passwords, normalizes email and revokes the session at logout', async
   expect(rsp.body.user).toEqual({
     id: expect.any(String),
     name: details.name,
+    role: 'patient',
     email: 'test@example.org',
   })
   const cookie = String(rsp.headers['set-cookie']![0])
