@@ -1,3 +1,4 @@
+import { doctorRouter } from './routes/doctor.js'
 import { readingsRouter } from './routes/readings.js'
 import { reportsRouter } from './routes/reports.js'
 import express from 'express'
@@ -33,12 +34,17 @@ export function createApp(db: Pool, secure = process.env.COOKIE_SECURE === 'true
     res.json({ ok: true })
   })
   app.use('/auth', authRouter(db, secure))
-  app.use(['/readings', '/reports'], async (req, res, next) => {
+  function requireRole(role: 'patient' | 'doctor'): express.RequestHandler {
+    return async (req,res,next)=>{
     const user = await currentUser(db, req)
     if (!user) throw new HttpError(401, 'Please sign in again.')
-    res.locals.userId = user.id
+    if(user.role!==role)throw new HttpError(403,'This account does not have access.')
+    res.locals.userId=user.id
     next()
-  })
+    }
+  }
+  app.use('/doctor',requireRole('doctor'),doctorRouter(db))
+  app.use(['/readings','/reports'],requireRole('patient'))
   app.use('/readings', readingsRouter(db))
   app.use('/reports', reportsRouter(db))
   app.use(express.static('dist/client'))

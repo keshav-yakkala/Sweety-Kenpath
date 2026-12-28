@@ -12,7 +12,7 @@ export const passwordCost = 12
 const cookie = 'sweety.sid'
 const lifetime = 7 * 24 * 60 * 60 * 1000
 const dummyHash = bcrypt.hashSync(randomBytes(32).toString('hex'), passwordCost)
-const userColumns = 'id, name, email'
+const userColumns = 'id, name, email, role'
 
 function tokenHash(token: string) {
   return createHash('sha256').update(token).digest('hex')
@@ -25,7 +25,7 @@ export async function currentUser(db: Pool, req: Request): Promise<User | null> 
   const id = sessionId(req)
   if (!id) return null
   const { rows } = await db.query<User>(
-    'SELECT u.id, u.name, u.email FROM users u JOIN sessions s ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>now()',
+    'SELECT u.id, u.name, u.email, u.role FROM users u JOIN sessions s ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>now()',
     [id],
   )
   return rows[0] ?? null
@@ -102,7 +102,7 @@ export function authRouter(db: Pool, secure: boolean) {
     const row = rows[0]
     const valid = await bcrypt.compare(password, row?.password_hash ?? dummyHash)
     if (!valid || !row) throw denied
-    await signIn(req, res, { id: row.id, name: row.name, email: row.email }, 200)
+    await signIn(req, res, { id: row.id, name: row.name, email: row.email, role: row.role }, 200)
   })
   router.post('/logout', async (req, res) => {
     await db.query('DELETE FROM sessions WHERE token_hash=$1', [sessionId(req)])

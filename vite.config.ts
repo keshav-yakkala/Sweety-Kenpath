@@ -12,7 +12,7 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       host: '127.0.0.1',
       proxy: {
-        '^/(auth|readings|reports|health)(/|\\?|$)': 'http://127.0.0.1:' + PORT,
+        '^/(auth|readings|reports|doctor|health)(/|\\?|$)': 'http://127.0.0.1:' + PORT,
       },
     },
   }

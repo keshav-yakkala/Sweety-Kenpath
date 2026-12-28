@@ -16,6 +16,7 @@ export interface Reading extends ReadingInput {
   id: string
 }
 export interface User {
+  role: 'doctor' | 'patient'
   id: string
   name: string
   email: string
