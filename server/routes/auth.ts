@@ -21,10 +21,13 @@ function sessionId(req: Request) {
   const token = req.cookies[cookie]
   return typeof token === 'string' && /^[a-f0-9]{64}$/.test(token) ? tokenHash(token) : null
 }
-export async function currentUser(db: Pool, req: Request): Promise<(User & {revision:string}) | null> {
+export async function currentUser(
+  db: Pool,
+  req: Request,
+): Promise<(User & { revision: string }) | null> {
   const id = sessionId(req)
   if (!id) return null
-  const { rows } = await db.query<User & {revision:string}>(
+  const { rows } = await db.query<User & { revision: string }>(
     'SELECT u.id, u.name, u.email, u.role, u.report_revision AS revision FROM users u JOIN sessions s ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>now()',
     [id],
   )
@@ -58,9 +61,14 @@ export function authRouter(db: Pool, secure: boolean) {
   }
 
   router.get('/me', async (req, res) => {
-    const current=await currentUser(db,req)
-    const user=current && {id:current.id,email:current.email,name:current.name,role:current.role}
-    res.json({user,today:todayInIndia()})
+    const current = await currentUser(db, req)
+    const user = current && {
+      id: current.id,
+      email: current.email,
+      name: current.name,
+      role: current.role,
+    }
+    res.json({ user, today: todayInIndia() })
   })
   router.post('/register', limiter, async (req, res) => {
     const { name, email, password } = req.body ?? {}

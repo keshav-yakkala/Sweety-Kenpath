@@ -60,7 +60,7 @@ function positiveInteger(input: unknown, name: string, max: number) {
   }
   return Number(input)
 }
-export function readingsRouter(db: Pool,cache?:ReportCache) {
+export function readingsRouter(db: Pool, cache?: ReportCache) {
   const router = Router()
   router.param('id', (_req, _res, next, id) => {
     if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id)) throw missing()
@@ -100,15 +100,15 @@ export function readingsRouter(db: Pool,cache?:ReportCache) {
   router.post('/', async (req, res) => {
     const result = validateReading(req.body, todayInIndia())
     if ('error' in result) throw new HttpError(400, result.error, result.field)
-    const reading=await save(db,res.locals.userId,result.data)
-    await cache?.clear(res.locals.userId,res.locals.revision)
+    const reading = await save(db, res.locals.userId, result.data)
+    await cache?.clear(res.locals.userId, res.locals.revision)
     res.status(201).json(reading)
   })
   router.put('/:id', async (req, res) => {
     const result = validateReading(req.body, todayInIndia())
     if ('error' in result) throw new HttpError(400, result.error, result.field)
-    const reading=await save(db,res.locals.userId,result.data,req.params.id)
-    await cache?.clear(res.locals.userId,res.locals.revision)
+    const reading = await save(db, res.locals.userId, result.data, req.params.id)
+    await cache?.clear(res.locals.userId, res.locals.revision)
     res.json(reading)
   })
   router.delete('/:id', async (req, res) => {
@@ -117,7 +117,7 @@ export function readingsRouter(db: Pool,cache?:ReportCache) {
       req.params.id,
     ])
     if (!result.rowCount) throw missing()
-    await cache?.clear(res.locals.userId,res.locals.revision)
+    await cache?.clear(res.locals.userId, res.locals.revision)
     res.sendStatus(204)
   })
   return router

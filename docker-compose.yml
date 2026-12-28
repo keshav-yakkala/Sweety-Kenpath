@@ -1,3 +1,14 @@
+x-service: &service
+  build: .
+  environment:
+    HOST: 0.0.0.0
+    PORT: 3000
+    COOKIE_SECURE: 'false'
+    DATABASE_URL: postgresql://sweety@db:5432/sweety
+    PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    REDIS_URL: redis://redis:6379/0
+    REDIS_NAMESPACE: sweety-compose
+
 services:
   db:
     image: postgres:17-bookworm
@@ -12,17 +23,23 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+  redis:
+    image: redis:7.4-alpine
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    volumes:
+      - sweety-queue:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 3s
+      timeout: 3s
+      retries: 20
   app:
-    build: .
+    <<: *service
     depends_on:
       db:
         condition: service_healthy
-    environment:
-      HOST: 0.0.0.0
-      PORT: 3000
-      COOKIE_SECURE: 'false'
-      DATABASE_URL: postgresql://sweety@db:5432/sweety
-      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      redis:
+        condition: service_started
     ports:
       - '127.0.0.1:${PORT:-3000}:3000'
     healthcheck:
@@ -36,6 +53,16 @@ services:
       interval: 5s
       timeout: 4s
       retries: 12
+  worker:
+    <<: *service
+    command: ['node', 'dist/server/worker.js']
+    restart: on-failure
+    depends_on:
+      app:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
 volumes:
   sweety-data:
+  sweety-queue:

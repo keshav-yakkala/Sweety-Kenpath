@@ -9,7 +9,11 @@ import type { Pool } from 'pg'
 import { authRouter, currentUser } from './routes/auth.js'
 import { handleError, HttpError } from './errors.js'
 
-export function createApp(db: Pool, secure = process.env.COOKIE_SECURE === 'true', cache?:ReportCache) {
+export function createApp(
+  db: Pool,
+  secure = process.env.COOKIE_SECURE === 'true',
+  cache?: ReportCache,
+) {
   const app = express()
   app.disable('x-powered-by')
   app.use(
@@ -36,19 +40,19 @@ export function createApp(db: Pool, secure = process.env.COOKIE_SECURE === 'true
   })
   app.use('/auth', authRouter(db, secure))
   function requireRole(role: 'patient' | 'doctor'): express.RequestHandler {
-    return async (req,res,next)=>{
-    const user = await currentUser(db, req)
-    if (!user) throw new HttpError(401, 'Please sign in again.')
-    if(user.role!==role)throw new HttpError(403,'This account does not have access.')
-    res.locals.userId=user.id
-    res.locals.revision=user.revision
-    next()
+    return async (req, res, next) => {
+      const user = await currentUser(db, req)
+      if (!user) throw new HttpError(401, 'Please sign in again.')
+      if (user.role !== role) throw new HttpError(403, 'This account does not have access.')
+      res.locals.userId = user.id
+      res.locals.revision = user.revision
+      next()
     }
   }
-  app.use('/doctor',requireRole('doctor'),doctorRouter(db,cache))
-  app.use(['/readings','/reports'],requireRole('patient'))
-  app.use('/readings', readingsRouter(db,cache))
-  app.use('/reports', reportsRouter(db,cache))
+  app.use('/doctor', requireRole('doctor'), doctorRouter(db, cache))
+  app.use(['/readings', '/reports'], requireRole('patient'))
+  app.use('/readings', readingsRouter(db, cache))
+  app.use('/reports', reportsRouter(db, cache))
   app.use(express.static('dist/client'))
   app.use((_req, res) => {
     res.status(404).json({ error: 'Page not found.' })
