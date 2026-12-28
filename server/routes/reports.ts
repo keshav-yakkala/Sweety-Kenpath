@@ -1,3 +1,4 @@
+import type { ReportCache } from '../cache.js'
 import { Router } from 'express'
 import type { Pool } from 'pg'
 import { isDate, periods, todayInIndia } from '../../shared/calendar.js'
@@ -17,13 +18,20 @@ function summarize(range: { from: string; to: string }, rows: Reading[]): Summar
     average: count ? Math.round((sum * 10) / count) / 10 : null,
   }
 }
-export function reportsRouter(db: Pool) {
+export function reportsRouter(db: Pool,cache?:ReportCache) {
   const router = Router()
   router.get('/', async (req, res) => {
     const today = todayInIndia()
     const date = req.query.date ?? today
     if (!isDate(date)) throw new HttpError(400, messages.date, 'date')
     if (date > today) throw new HttpError(400, messages.future, 'date')
+    const {userId,revision}=res.locals
+    const cached=await cache?.read(userId,revision,date)
+    if(cached){
+      res.set('X-Report-Cache','HIT').json(cached)
+      return
+    }
+    res.set('X-Report-Cache',cache?.redis.status==='ready'?'MISS':'BYPASS')
     const ranges = periods(date)
     // At most 62 days x 4 slots. One bounded query gives all cards the same snapshot.
     const { rows } = await db.query<Reading>(
@@ -44,6 +52,7 @@ export function reportsRouter(db: Pool) {
       monthToDate: summarize(ranges.monthToDate, current),
       previousMonth: summarize(ranges.previousMonth, previous),
     }
+    await cache?.store(userId,revision,date,reports)
     res.json(reports)
   })
   return router
