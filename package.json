@@ -1,6 +1,6 @@
 {
   "name": "sweety",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "description": "A personal blood glucose log with daily and monthly reports",
@@ -20,17 +20,23 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "lint": "eslint client/src server shared tests",
+    "worker": "node --import tsx server/worker.ts",
+    "reminders:now": "node --import tsx server/worker.ts --once",
+    "benchmark": "node --import tsx tests/benchmark.ts"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^6.0.1",
     "@fontsource-variable/manrope": "^6.0.0",
     "bcrypt": "^6.0.0",
+    "bullmq": "^6.9.3",
     "cookie-parser": "^1.4.7",
     "dotenv": "^17.4.2",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",
     "helmet": "^8.3.1",
+    "ioredis": "^6.2.0",
     "lucide-react": "^0.577.0",
     "pg": "^8.23.1",
     "react": "^19.3.1",
@@ -38,6 +44,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
@@ -52,11 +59,13 @@
     "@types/supertest": "^6.0.3",
     "@vitejs/plugin-react": "^5.2.0",
     "concurrently": "^9.2.5",
+    "eslint": "^10.17.0",
     "jsdom": "^27.4.0",
     "prettier": "^3.10.3",
     "supertest": "^7.3.2",
     "tsx": "^4.23.16",
     "typescript": "5.9",
+    "typescript-eslint": "^8.77.0",
     "vite": "^7.3.8",
     "vitest": "^4.1.12"
   }

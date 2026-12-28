@@ -8,7 +8,7 @@ export function database(url = process.env.DATABASE_URL, schema?: string) {
   const pool = new Pool({
     connectionString: url,
     max: 10,
-    connectionTimeoutMillis: 5000,
+    connectionTimeoutMillis: schema ? 20000 : 5000,
     options: schema ? '--search_path=' + schema : undefined,
   })
   pool.on('error', (err) => console.error('Idle database connection failed:', err.name))
