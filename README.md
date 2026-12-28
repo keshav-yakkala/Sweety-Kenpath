@@ -8,6 +8,23 @@ runs a daily log job. All examples and screenshots use fictional accounts.
 
 [Phone](docs/mobile.png) · [Tablet](docs/tablet.png) · [Reports](docs/reports.png) · [Doctor](docs/doctor.png) · [Dark mode](docs/dark.png) · [Verification matrix](docs/verification.md) · [API and design](docs/api.md)
 
+## Explore version 4
+
+The new layout pairs the selected day with its four slots. Pick any day in the seven-day strip,
+or use the date field to go further back. The dots under each date count recorded slots.
+Light and dark themes use the same controls. The theme preference stays on this device.
+
+- [Sign in](docs/signin.png) or [register](docs/register.png) as a patient. Choose an
+  [empty slot](docs/empty.png) to prefill the date and time in the [reading form](docs/form.png).
+  Changing the date checks the destination slots. The server validates again on save.
+- In [History](docs/history.png), edit or delete a row without losing the applied filters.
+  A pending-change message tells you when a draft filter is different from the export.
+- The [patient selector](docs/patients.png) shows assigned patients only. A doctor's
+  [phone view](docs/doctor-mobile.png) has the same read-only restrictions as desktop.
+
+Use the [native setup](#native-setup) for the path tested on a clean checkout.
+The Compose configuration passed validation here. Container startup still needs a Docker engine.
+
 ## Start with Docker Compose
 
 Install Docker Engine with the Compose plugin or Docker Desktop. In the repository root run
@@ -39,11 +56,13 @@ The seed is optional and intended only for a fresh local demo database. All thre
 
 On a fresh seed Maya's three readings average 114.7 mg/dl. Save `113` after dinner to see 114.3,
 edit it to `124` for 117.0, then delete it to return to 114.7. Choose a recent day or open the
-reading calendar. The ring, marks and calendar shades count occupied slots only.
+reading calendar. The ring, dots and calendar shades count occupied slots only.
 
 **Reports** keeps the month-to-date and previous calendar month separate. **Compare days**
 aligns matching day numbers for an additional comparison. Select the daily average or one
-slot. Hover, drag or focus the chart and press the arrow keys. Gaps indicate missing readings.
+slot. Hover, drag or focus the chart and press the arrow keys.
+Choose a detail below the chart to open that day, or press Enter for the primary series.
+Gaps indicate missing readings. The calendar supports arrows, Home and End.
 
 **History** accepts dates, an exact slot and a partial value, ISO date or slot name. Try
 `lunch` or `2026-10`. Apply filters or use a date preset. **Export CSV** includes every
@@ -151,6 +170,12 @@ npm run benchmark
 - This is a coding exercise using fictional data. It makes no clinical recommendations.
   OpenAI Codex assisted with implementation, design, tests and documentation. The UI uses
   original SVG art, locally served Fraunces and Manrope via Fontsource, and Lucide icons.
+
+### Checks on slower machines
+
+If the host is heavily loaded, use `npm test -- --maxWorkers=1 --testTimeout=120000 --hookTimeout=120000`
+and `npm run test:e2e -- --timeout=300000`. The assertions are the same. See
+[verification](docs/verification.md) for the exact local results and limitations.
 
 ### What I would improve
 
