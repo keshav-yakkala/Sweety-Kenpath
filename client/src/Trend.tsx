@@ -164,9 +164,9 @@ function Plot({
                 key={point.date}
                 className={i ? 'prior-day' : ''}
                 onClick={() => choose(point.date)}
-                aria-label={'Open daily log for ' + formatDate(point.date) + ' · ' + label[i]}
               >
-                <span>{formatDate(point.date, { day: 'numeric', month: 'short' })}</span>
+                <span className="sr-only">Open daily log for </span>
+                <span>{formatDate(point.date)}</span>{' '}
                 <strong>
                   {point.value === null
                     ? 'No reading'

@@ -265,11 +265,7 @@
 .add-slot {
   min-height: 37px;
 }
-.no-data {
-  color: #ffdee5;
-  font-size: 13px;
-  margin: -7px 0 18px;
-}
+
 @media (max-width: 1120px) {
   .main-grid {
     grid-template-columns: minmax(0, 1.26fr) minmax(355px, 1fr);
@@ -379,7 +375,7 @@
     width: 100%;
   }
   .hero {
-    min-height: 196px;
+    min-height: 187px;
   }
   .hero:before {
     background-position: 80% center;
@@ -387,7 +383,7 @@
   .hero:after {
     background:
       linear-gradient(90deg, #441738f5, #4417388f 46%, transparent 77%),
-      linear-gradient(0deg, #39112ff5, transparent 50%);
+      linear-gradient(0deg, #39112ff5, #39112f8f 30%, transparent 54%);
   }
   .average {
     font-size: 56px;

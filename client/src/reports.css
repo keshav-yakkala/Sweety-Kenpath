@@ -453,3 +453,22 @@ th .slot-icon svg {
     flex-wrap: wrap;
   }
 }
+
+@media (min-width: 801px) and (max-width: 1110px) {
+  .compact-months > .panel-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+  .compact-months > .panel-head h2 {
+    font-size: 22px;
+  }
+}
+@media (max-width: 415px) {
+  .compact-months > .panel-head {
+    flex-wrap: wrap;
+  }
+  .compact-months .month .panel-head > div {
+    gap: 3px 8px;
+  }
+}

@@ -40,10 +40,7 @@ export function Auth({
               One day <br />
               at a <em>time.</em>
             </h2>
-            <p>
-              Keep a personal record of your blood glucose, from your first reading to your monthly
-              report.
-            </p>
+            <p>Log your glucose readings and compare your monthly reports.</p>
           </div>
         </aside>
         <div className="auth-right">
