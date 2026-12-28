@@ -1,13 +1,3 @@
-.workspace-type {
-  margin: 8px 0 0 16px;
-  color: #bdd6c8;
-  font-size: 12px;
-  letter-spacing: 0.045em;
-  font-weight: 600;
-}
-.workspace-type + nav {
-  margin-top: 36px;
-}
 .care-context.panel,
 .care-title,
 .readonly,
@@ -106,14 +96,6 @@
 .roster .muted {
   padding-bottom: 6px;
 }
-@media (max-width: 1040px) {
-  .workspace-type {
-    display: none;
-  }
-  .workspace-type + nav {
-    margin-top: 0;
-  }
-}
 @media (max-width: 760px) {
   .care-context.panel {
     padding: 12px;
@@ -150,4 +132,33 @@
   .care-context .button svg {
     display: none;
   }
+}
+.roster-count {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin: 18px 5px 0;
+}
+.roster-results {
+  margin-top: 5px;
+}
+.roster-results button[aria-pressed='true'] svg {
+  color: var(--accent);
+}
+.roster .muted {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.readonly {
+  color: var(--accent);
+  font-weight: 720;
+}
+.care-title p {
+  font-size: 12px;
+  font-weight: 650;
+}
+.care-context.panel {
+  border-color: color-mix(in srgb, var(--accent) 15%, var(--line));
 }

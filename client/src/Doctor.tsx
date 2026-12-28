@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Search, ChevronRight, UsersRound, ShieldCheck, ChevronsUpDown } from 'lucide-react'
+import { Search, ChevronRight, CheckCircle2, ShieldCheck, ChevronsUpDown } from 'lucide-react'
 import type { User } from '../../shared/model.js'
 import { Dialog } from './ui.js'
 
@@ -28,8 +28,13 @@ export function PatientPicker({
     <>
       <div className="care-context panel">
         <div className="care-title">
-          <span className="roster-icon">
-            <UsersRound size={21} />
+          <span className="roster-icon" aria-hidden>
+            {selected.name
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((n) => n[0])
+              .join('')
+              .toUpperCase()}
           </span>
           <div>
             <p>Assigned patient</p>
@@ -57,6 +62,9 @@ export function PatientPicker({
                 aria-label="Find a patient"
               />
             </label>
+            <div className="roster-count">
+              {visible.length} of {patients.length} assigned
+            </div>
             <div className="roster-results">
               {visible.map((person) => (
                 <button
@@ -68,18 +76,34 @@ export function PatientPicker({
                   }}
                 >
                   <span className="avatar" aria-hidden>
-                    {person.name[0]?.toUpperCase()}
+                    {person.name
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .map((n) => n[0])
+                      .join('')
+                      .toUpperCase()}
                   </span>
                   <span>
                     {person.name}
-                    <small>Patient · {person.id.slice(0, 8)}</small>
+                    <small>
+                      {person.id === selected.id ? 'Viewing now' : 'Open daily report'}
+                      {patients.some((p) => p.name === person.name && p.id !== person.id)
+                        ? ' · ' + person.id.slice(0, 8)
+                        : ''}
+                    </small>
                   </span>
-                  <ChevronRight size={18} />
+                  {person.id === selected.id ? (
+                    <CheckCircle2 size={18} />
+                  ) : (
+                    <ChevronRight size={18} />
+                  )}
                 </button>
               ))}
               {!visible.length && <p role="status">No assigned patients match that name.</p>}
             </div>
-            <p className="muted">Only patients assigned to your account appear here.</p>
+            <p className="muted">
+              <ShieldCheck size={16} /> You can view assigned reports only.
+            </p>
           </div>
         </Dialog>
       )}
