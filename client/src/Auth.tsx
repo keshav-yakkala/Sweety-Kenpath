@@ -1,6 +1,6 @@
 import { Theme } from './Theme.js'
 import { useState, type FormEvent } from 'react'
-import { ArrowRight, Eye, EyeOff } from 'lucide-react'
+import { ArrowRight, Eye, EyeOff, ShieldCheck, ArrowUpRight } from 'lucide-react'
 import { api, errorMessage, type Session } from './api.js'
 import { Brand } from './ui.js'
 
@@ -37,19 +37,33 @@ export function Auth({
           <Brand />
           <div>
             <h2>
-              Your day,
-              <br />
-              in focus.
+              One day <br />
+              at a <em>time.</em>
             </h2>
-            <p>A personal journal for your blood glucose readings.</p>
+            <p>
+              Keep a personal record of your blood glucose, from your first reading to your monthly
+              report.
+            </p>
           </div>
         </aside>
         <div className="auth-right">
           <Theme />
           <Brand />
-          <form key={String(register)} className="auth-form" onSubmit={submit}>
+          <form
+            key={String(register)}
+            className="auth-form"
+            onSubmit={submit}
+            onChange={() => setError('')}
+          >
+            <div className="auth-kicker">
+              <ShieldCheck size={16} /> Private journal
+            </div>
             <h1>{register ? 'Create your account' : 'Welcome back'}</h1>
-            <p>{register ? 'Start a personal glucose log.' : 'Sign in to your Sweety account.'}</p>
+            <p>
+              {register
+                ? 'Set up your personal glucose journal.'
+                : 'Sign in to open your Sweety workspace.'}
+            </p>
             {register && (
               <label>
                 Name
@@ -83,6 +97,7 @@ export function Auth({
                   autoComplete={register ? 'new-password' : 'current-password'}
                   placeholder={register ? 'At least 8 characters' : 'Enter your password'}
                   required
+                  aria-describedby={register ? 'pw-hint' : undefined}
                   minLength={register ? 8 : undefined}
                 />
                 <button
@@ -95,6 +110,9 @@ export function Auth({
                 </button>
               </div>
             </div>
+            {register && (
+              <small id="pw-hint">Use at least 8 characters and no more than 72 bytes.</small>
+            )}
             {error && (
               <p role="alert" className="error">
                 {error}
@@ -102,7 +120,7 @@ export function Auth({
             )}
             <button type="submit" className="button primary" disabled={busy}>
               {busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'}
-              <ArrowRight size={18} />
+              {register ? <ArrowUpRight size={18} /> : <ArrowRight size={18} />}
             </button>
             <div className="auth-switch">
               {register ? 'Already have an account?' : 'New to Sweety?'}{' '}

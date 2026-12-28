@@ -21,6 +21,7 @@ import { ReadingDialog, type Editor } from './ReadingForm.js'
 
 function Account({ user, logout }: { user: User; logout: () => void }) {
   const [open, setOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const menu = useRef<HTMLDivElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
@@ -39,11 +40,15 @@ function Account({ user, logout }: { user: User; logout: () => void }) {
     .join('')
     .toUpperCase()
   async function signOut() {
+    if (busy) return
+    setBusy(true)
+    setError('')
     try {
       await api('/auth/logout', 'POST')
       logout()
     } catch (err) {
       setError(errorMessage(err))
+      setBusy(false)
     }
   }
   return (
@@ -72,9 +77,9 @@ function Account({ user, logout }: { user: User; logout: () => void }) {
         <div className="account-popup panel">
           <strong>{user.name}</strong>
           <p>{user.email}</p>
-          <button onClick={signOut}>
+          <button disabled={busy} onClick={signOut}>
             <LogOut size={17} />
-            Sign out
+            {busy ? 'Signing out…' : 'Sign out'}
           </button>
           {error && (
             <div role="alert" className="error">
@@ -120,7 +125,7 @@ function CareWorkspace(props: Props) {
       <>
         <header className="sidebar">
           <Brand />
-          <div className="side-landscape" />
+
           <Theme />
           <Account user={props.user} logout={props.logout} />
         </header>
@@ -166,6 +171,7 @@ function Workspace({
   care,
   revision = 0,
 }: Props & { revision?: number; care?: Parameters<typeof PatientPicker>[0] }) {
+  const heading = useRef<HTMLHeadingElement>(null)
   const [view, navigate] = useState<View>('Overview')
   const [date, setDate] = useState(today)
   const [editor, setEditor] = useState<Editor>()
@@ -183,6 +189,7 @@ function Workspace({
     return () => clearTimeout(timer)
   }, [toast, version])
   function go(next: View) {
+    if (view !== next) requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }))
     navigate(next)
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
@@ -222,15 +229,15 @@ function Workspace({
               </button>
             ))}
         </nav>
-        <div className="side-landscape" aria-hidden="true" />
+
         <Theme />
         <Account user={user} logout={logout} />
       </header>
-      <main id="main" className="dashboard">
+      <main id="main" tabIndex={-1} className="dashboard">
         <div className="workspace">
           {care && <PatientPicker {...care} />}
           <div className="page-title">
-            <h1>
+            <h1 ref={heading} tabIndex={-1}>
               {view === 'Overview' ? (
                 care ? (
                   'Patient overview'
@@ -260,22 +267,24 @@ function Workspace({
               </button>
             )}
           </div>
-          {view === 'History' ? (
-            <History choose={choose} today={today} />
-          ) : error ? (
-            <ErrorState error={error} retry={retry} />
-          ) : !data ? (
-            <Loading />
-          ) : view === 'Reports' ? (
-            <ReportsView report={data} choose={choose} readOnly={!!care} />
-          ) : (
-            <Overview
-              report={data}
-              choose={choose}
-              open={care ? undefined : setEditor}
-              explore={() => go('Reports')}
-            />
-          )}
+          <div className="view" key={view}>
+            {view === 'History' ? (
+              <History choose={choose} today={today} />
+            ) : error ? (
+              <ErrorState error={error} retry={retry} />
+            ) : !data ? (
+              <Loading />
+            ) : view === 'Reports' ? (
+              <ReportsView report={data} choose={choose} readOnly={!!care} />
+            ) : (
+              <Overview
+                report={data}
+                choose={choose}
+                open={care ? undefined : setEditor}
+                explore={() => go('Reports')}
+              />
+            )}
+          </div>
         </div>
       </main>
       {!care && editor && (

@@ -1,6 +1,6 @@
 import type { Summary } from '../../shared/model.js'
 import { useEffect, useRef, type ReactNode } from 'react'
-import { Sunrise, Coffee, Soup, Moon, X, RefreshCw } from 'lucide-react'
+import { Sunrise, Coffee, Soup, Moon, X, RefreshCw, CloudOff } from 'lucide-react'
 import { slots, type Slot } from '../../shared/model.js'
 
 export function Brand() {
@@ -39,7 +39,9 @@ export function Loading() {
 export function ErrorState({ error, retry }: { error: string; retry: () => void }) {
   return (
     <div className="state" role="alert">
-      {error}
+      <CloudOff aria-hidden size={32} />
+      <h2>Couldn’t load this view</h2>
+      <p>{error}</p>
       <button className="button secondary" onClick={retry}>
         <RefreshCw size={16} />
         Try again
@@ -62,9 +64,14 @@ export function Dialog({
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const el = ref.current!
+    const trigger = document.activeElement
     el.showModal()
     el.querySelector<HTMLInputElement>('[data-focus]')?.focus()
-    return () => el.close()
+    return () => {
+      el.close()
+      if (trigger instanceof HTMLElement && trigger.isConnected)
+        trigger.focus({ preventScroll: true })
+    }
   }, [])
   return (
     <dialog

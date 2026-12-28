@@ -6,13 +6,13 @@ dialog {
   width: min(486px, calc(100% - 28px));
   border: none;
   border-radius: 22px;
-  box-shadow: 0 24px 64px #1b184125;
+  box-shadow: 0 24px 64px #42143535;
   padding: 26px;
   color: var(--ink);
   max-height: 94svh;
 }
 dialog::backdrop {
-  background: #102c2c80;
+  background: #2d102879;
   backdrop-filter: blur(3px);
 }
 .dialog-top,
@@ -64,7 +64,7 @@ input::placeholder {
 input:not([type='radio']):focus {
   border-color: var(--accent);
   outline: 0;
-  box-shadow: 0 0 0 3px #2b85652c;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
 }
 input[aria-invalid='true']:not([type='radio']) {
   border-color: #c73950;
