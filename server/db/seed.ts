@@ -33,7 +33,7 @@ async function fixture(client: PoolClient, name: string, email: string, role: Us
 }
 
 async function readings(client: PoolClient, owner: string, sample: number) {
-  let inserted = 0
+  const rows = []
   for (let date = first; date <= today; date = shiftDay(date, 1)) {
     const day = Number(date.slice(-2))
     const month = Number(date.slice(5, 7))
@@ -51,15 +51,17 @@ async function readings(client: PoolClient, owner: string, sample: number) {
             ((day * (i + 2) + month * i) % 7) +
             ((month + i) % 5) +
             3 * sample
-      const result = await client.query(
-        `INSERT INTO readings(user_id,reading_date,slot,value) VALUES ($1,$2,$3,$4)
-         ON CONFLICT (user_id,reading_date,slot) DO NOTHING`,
-        [owner, date, slot, value],
-      )
-      inserted += result.rowCount ?? 0
+      rows.push({ date, slot, value })
     }
   }
-  return inserted
+  const result = await client.query(
+    `INSERT INTO readings(user_id,reading_date,slot,value)
+     SELECT $1,d.date,d.slot,d.value FROM jsonb_to_recordset($2::jsonb)
+     AS d(date date,slot reading_slot,value integer)
+     ON CONFLICT (user_id,reading_date,slot) DO NOTHING`,
+    [owner, JSON.stringify(rows)],
+  )
+  return result.rowCount ?? 0
 }
 try {
   const count = await transaction(db, async (client) => {
