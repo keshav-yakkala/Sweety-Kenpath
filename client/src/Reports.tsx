@@ -18,7 +18,10 @@ export function MonthCards({
   readOnly?: boolean
 }) {
   return (
-    <section className="summaries" aria-label="Monthly reports">
+    <section
+      className={explore ? 'summaries panel compact-months' : 'summaries'}
+      aria-label="Monthly reports"
+    >
       <div className="panel-head">
         <h2>Monthly reports</h2>
         {explore && (
@@ -34,14 +37,14 @@ export function MonthCards({
             ['Previous month', report.previousMonth],
           ] as const
         ).map(([label, s]) => (
-          <article key={label} className="panel month">
+          <article key={label} className={explore ? 'month' : 'panel month'}>
             <div className="panel-head">
               <div>
                 <h3>{label}</h3>
                 <p className="muted">{formatPeriod(s)}</p>
               </div>
               {explore || readOnly ? (
-                <CalendarDays className="soft-icon" size={21} />
+                <CalendarDays className="soft-icon" size={19} />
               ) : (
                 <Export
                   query={`from=${s.from}&to=${s.to}`}
@@ -65,10 +68,21 @@ export function MonthCards({
             ) : (
               <p className="empty-hint">No readings for this period yet.</p>
             )}
+            {s.count > 0 && (
+              <div className="coverage" aria-hidden="true">
+                {Array.from({ length: dayOfMonth(s.to) }, (_, i) => {
+                  const total = report.trend.filter(
+                    (r) =>
+                      r.date.slice(0, 7) === s.from.slice(0, 7) && dayOfMonth(r.date) === i + 1,
+                  ).length
+                  return <i key={i} className={'level-' + total} />
+                })}
+              </div>
+            )}
           </article>
         ))}
       </div>
-      <p className="units">Glucose values in mg/dl · Dates in India Standard Time</p>
+      <p className="units">Glucose in mg/dl · Shading shows readings per day</p>
     </section>
   )
 }
@@ -175,7 +189,25 @@ export function Calendar({ report, choose }: Props) {
       <p className="muted">
         {counts.filter((n) => n > 0).length} of {days.length} days logged · Select a day to open it
       </p>
-      <div className="cal-grid">
+      <div
+        className="cal-grid"
+        onKeyDown={(e) => {
+          const buttons = Array.from(e.currentTarget.querySelectorAll('button'))
+          const i = buttons.indexOf(e.target as HTMLButtonElement)
+          const next: Record<string, number> = {
+            ArrowLeft: i - 1,
+            ArrowRight: i + 1,
+            ArrowUp: i - 7,
+            ArrowDown: i + 7,
+            Home: 0,
+            End: buttons.length - 1,
+          }
+          if (i >= 0 && Object.hasOwn(next, e.key)) {
+            e.preventDefault()
+            buttons[Math.max(0, Math.min(buttons.length - 1, next[e.key]!))]?.focus()
+          }
+        }}
+      >
         {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => (
           <span key={d}>{d}</span>
         ))}
@@ -190,6 +222,11 @@ export function Calendar({ report, choose }: Props) {
             onClick={() => choose(date)}
           >
             {i + 1}
+            <span className="calendar-count" aria-hidden>
+              {Array.from({ length: counts[i]! }, (_, j) => (
+                <i key={j} />
+              ))}
+            </span>
           </button>
         ))}
       </div>
@@ -209,11 +246,12 @@ export function ReportsView({ report, choose, readOnly }: Props) {
   return (
     <>
       <MonthCards report={report} readOnly={readOnly} />
+      <Trend report={report} choose={choose} expanded />
       <div className="insight-grid">
         <Compare report={report} />
         <Calendar key={report.daily.from} report={report} choose={choose} />
       </div>
-      <Trend report={report} expanded />
+
       <button className="link back-day" onClick={() => choose(report.daily.from)}>
         View daily log for {formatDate(report.daily.from)}
         <ChevronRight size={16} />

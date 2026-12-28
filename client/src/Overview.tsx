@@ -220,7 +220,7 @@ export function Overview({
           <Week report={report} choose={choose} />
         </div>
         <DailyLog report={report} open={open} />
-        <Trend report={report} />
+        <Trend report={report} choose={choose} />
         <MonthCards report={report} explore={explore} />
       </div>
     </>
