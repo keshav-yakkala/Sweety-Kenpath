@@ -356,6 +356,12 @@ test('keyboard exploration opens a plotted day and the calendar moves by full we
   await expect(page.getByLabel('Daily summary')).toContainText('140.0')
   await button(page, 'Reports').click()
   await expect(page.getByRole('heading', { name: 'Your reports' })).toBeFocused()
+  for (const width of [320, 360, 390, 414, 768, 820, 1024]) {
+    await page.setViewportSize({ width, height: 850 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    )
+  }
   await button(page, 'Feb 2024').click()
   const calendar = page.getByRole('region', { name: 'Reading calendar' })
   await calendar.getByRole('button', { name: /29 Feb 2024,/ }).focus()

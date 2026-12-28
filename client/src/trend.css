@@ -255,6 +255,7 @@
   flex-wrap: wrap;
 }
 .point-details button {
+  position: relative;
   background: var(--tint);
   color: var(--accent);
   font-size: 13px;
@@ -334,7 +335,7 @@
     column-gap: 7px;
     row-gap: 1px;
   }
-  .point-details button:not(:only-of-type) span {
+  .point-details button:not(:only-of-type) > span:not(.sr-only) {
     width: 100%;
   }
 }
