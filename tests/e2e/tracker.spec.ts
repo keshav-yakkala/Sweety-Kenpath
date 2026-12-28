@@ -279,3 +279,61 @@ test('mobile theme, quick add and navigation remain usable at small widths', asy
   await button(page, 'Reset').click()
   await expect(page.getByLabel('From', { exact: true })).toHaveValue('')
 })
+
+test('doctor sees assigned reports, filters the roster and cannot change or download readings', async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  await page.goto('/')
+  await page.getByLabel('Email address').fill('doctor@example.org')
+  await page.getByLabel('Password', { exact: true }).fill('fictional-doctor')
+  await button(page, 'Sign in').click()
+  await expect(page.getByLabel('Daily summary')).toContainText('129.0')
+  await expect(page.getByText('Read only')).toBeVisible()
+  await expect(button(page, 'Add reading')).toHaveCount(0)
+  await expect(button(page, 'Edit After lunch')).toHaveCount(0)
+  await expect(button(page, 'History')).toHaveCount(0)
+  expect((await page.request.get('/readings/export.csv')).status()).toBe(403)
+  await axe(page)
+  await button(page, 'Reports').click()
+  await expect(page.getByRole('button', { name: /export/i })).toHaveCount(0)
+  await expect(page.getByLabel('Monthly reports')).toContainText('129.0')
+  for (const width of [320, 390, 768, 910, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 880 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    )
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
+  await button(page, 'Dark mode').click()
+  await button(page, 'Switch patient').click()
+  const filter = page.getByRole('searchbox')
+  await expect(filter).toBeFocused()
+  await filter.fill('missing')
+  await expect(page.getByText('No assigned patients match that name.')).toBeVisible()
+  await filter.fill('uma')
+  await expect(page.getByRole('button', { name: /Ari Test/ })).toHaveCount(0)
+  await axe(page)
+  await page.getByRole('button', { name: /Uma Test/ }).click()
+  await expect(page.getByText('No readings yet.')).toBeVisible()
+  await expect(page.getByLabel('Daily summary')).not.toContainText('129.0')
+  await expect(button(page, 'Add After dinner')).toHaveCount(0)
+  await button(page, 'Switch patient').click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).not.toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('the seven-day strip navigates across month and year boundaries', async ({ page }) => {
+  await register(page, 'week@example.org')
+  await page.getByLabel('Report date').fill('2025-01-03')
+  const week = page.getByRole('region', { name: /Seven days/ })
+  await expect(week.getByRole('button')).toHaveCount(7)
+  await week.getByRole('button', { name: /31 Dec 2024/ }).click()
+  await expect(page.getByLabel('Report date')).toHaveValue('2024-12-31')
+  await expect(week.getByRole('button', { name: /31 Dec 2024/ })).toHaveAttribute(
+    'aria-current',
+    'date',
+  )
+})
