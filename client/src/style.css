@@ -488,13 +488,11 @@ nav button:not([aria-current]):hover,
 }
 @keyframes arrive {
   from {
-    opacity: 0.6;
     transform: translateY(5px);
   }
 }
 @keyframes show {
   from {
-    opacity: 0;
     transform: translateY(12px);
   }
 }
